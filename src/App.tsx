@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { BookOpen, Network } from 'lucide-react';
+import { BookOpen, Network, Shield } from 'lucide-react';
 import DataValidationQuiz from '../data_validation_quiz.tsx';
 import NetworkTechnologiesQuiz from '../network_technologies_quiz.tsx';
+import CybersecurityQuiz from '../cybersecurity_quiz.tsx';
 
-type QuizType = 'data-validation' | 'network-technologies';
+type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity';
 
 interface QuizOption {
   id: QuizType;
@@ -37,6 +38,15 @@ const App = () => {
       descriptionGa: 'Tástáil do chuid eolais ar thoipeolaíochtaí líonra, acrainmneacha, teicneolaíochtaí agus acmhainní',
       icon: <Network className="w-12 h-12" />,
       component: NetworkTechnologiesQuiz
+    },
+    {
+      id: 'cybersecurity',
+      title: 'Cybersecurity Quiz',
+      titleGa: 'Tráth na gCeist ar Chibearshlándáil',
+      description: 'Test your knowledge of cyber crimes and malware threats',
+      descriptionGa: 'Tástáil do chuid eolais ar choireanna cibearshlándála agus bagairtí malware',
+      icon: <Shield className="w-12 h-12" />,
+      component: CybersecurityQuiz
     }
   ];
 
