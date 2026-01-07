@@ -1,0 +1,794 @@
+{
+  "2025_summer_unit1_en": {
+    "info": {
+      "id": "2025_summer_unit1_en",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2025-Summer/Standard/0/GCSE-Digital%20Technology-478-Summer2025-Unit%201%2C%20%28Compulsory%20Core%29%20Digital%20Technology-Paper.pdf",
+      "year": 2025,
+      "language": "en",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2025_summer_unit1_en/page_1.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2025_summer_unit1_en/page_2.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2025_summer_unit1_en/page_3.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2025_summer_unit1_en/page_4.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2025_summer_unit1_en/page_5.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2025_summer_unit1_en/page_6.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2025_summer_unit1_en/page_7.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2025_summer_unit1_en/page_8.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2025_summer_unit1_en/page_9.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2025_summer_unit1_en/page_10.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2025_summer_unit1_en/page_11.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2025_summer_unit1_en/page_12.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2025_summer_unit1_en/page_13.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2025_summer_unit1_en/page_14.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2025_summer_unit1_en/page_15.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2025_summer_unit1_en/page_16.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2025_summer_unit1_en/page_17.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2025_summer_unit1_en/page_18.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2025_summer_unit1_en/page_19.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2025_summer_unit1_en/page_20.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2025_summer_unit1_en/page_21.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2025_summer_unit1_en/page_22.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2025_summer_unit1_en/page_23.png",
+        "pdf_id": "2025_summer_unit1_en"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2025_summer_unit1_en/page_24.png",
+        "pdf_id": "2025_summer_unit1_en"
+      }
+    ]
+  },
+  "2025_summer_unit1_ga": {
+    "info": {
+      "id": "2025_summer_unit1_ga",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2025-Summer/Irish%20Medium/0/GCSE-Digital%20Technology-478-Summer2025-Aonad%201%3A%20%28Cro%C3%AD-%C3%81bhar%20%C3%89igeantach%29%20Teicneola%C3%ADocht%20Dhigiteach-Paper.pdf",
+      "year": 2025,
+      "language": "ga",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_1.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_2.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_3.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_4.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_5.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_6.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_7.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_8.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_9.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_10.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_11.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_12.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_13.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_14.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_15.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_16.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_17.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_18.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_19.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_20.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_21.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_22.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_23.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2025_summer_unit1_ga/page_24.png",
+        "pdf_id": "2025_summer_unit1_ga"
+      }
+    ]
+  },
+  "2024_summer_unit1_ga": {
+    "info": {
+      "id": "2024_summer_unit1_ga",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2024-Summer/Irish%20Medium/0/GCSE-Digital%20Technology-478-Summer2024-Unit%201%2C%20%28Compulsory%20Core%29%20Digital%20Technology%29-Paper.pdf",
+      "year": 2024,
+      "language": "ga",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_1.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_2.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_3.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_4.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_5.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_6.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_7.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_8.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_9.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_10.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_11.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_12.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_13.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_14.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_15.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_16.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_17.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_18.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_19.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_20.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_21.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_22.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_23.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2024_summer_unit1_ga/page_24.png",
+        "pdf_id": "2024_summer_unit1_ga"
+      }
+    ]
+  },
+  "2023_summer_unit1_ga": {
+    "info": {
+      "id": "2023_summer_unit1_ga",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2023-Summer/Irish%20Medium/0/GCSE-Digital%20Technology-478-Summer2023-Unit%201%2C%20%28Compulsory%20Core%29%20Digital%20Technology-Paper.pdf",
+      "year": 2023,
+      "language": "ga",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_1.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_2.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_3.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_4.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_5.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_6.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_7.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_8.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_9.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_10.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_11.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_12.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_13.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_14.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_15.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_16.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_17.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_18.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_19.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_20.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_21.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_22.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_23.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2023_summer_unit1_ga/page_24.png",
+        "pdf_id": "2023_summer_unit1_ga"
+      }
+    ]
+  },
+  "2022_summer_unit1_ga": {
+    "info": {
+      "id": "2022_summer_unit1_ga",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2022-Summer/Irish%20Medium/0/GCSE-Digital%20Technology-478-Summer2022-Unit%201%2C%20%28Compulsory%20Core%29%20Digital%20Technology-Paper.pdf",
+      "year": 2022,
+      "language": "ga",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_1.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_2.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_3.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_4.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_5.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_6.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_7.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_8.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_9.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_10.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_11.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_12.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_13.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_14.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_15.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_16.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_17.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_18.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_19.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_20.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_21.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_22.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_23.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2022_summer_unit1_ga/page_24.png",
+        "pdf_id": "2022_summer_unit1_ga"
+      }
+    ]
+  },
+  "2023_summer_unit1_en": {
+    "info": {
+      "id": "2023_summer_unit1_en",
+      "url": "https://ccea.org.uk/downloads/docs/Past-Papers/cleared/GCSE/GCSE%20Digital%20Technology%20%282017%29/2023-Summer/Standard/0/GCSE-Digital%20Technology-478-Summer2023-Unit%201%2C%20%28Compulsory%20Core%29%20Digital%20Technology-Paper.pdf",
+      "year": 2023,
+      "language": "en",
+      "topic": "Unit 1 Digital Technology",
+      "exam_board": "CCEA"
+    },
+    "pages": [
+      {
+        "page_number": 1,
+        "image_path": "assets/images/2023_summer_unit1_en/page_1.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 2,
+        "image_path": "assets/images/2023_summer_unit1_en/page_2.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 3,
+        "image_path": "assets/images/2023_summer_unit1_en/page_3.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 4,
+        "image_path": "assets/images/2023_summer_unit1_en/page_4.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 5,
+        "image_path": "assets/images/2023_summer_unit1_en/page_5.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 6,
+        "image_path": "assets/images/2023_summer_unit1_en/page_6.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 7,
+        "image_path": "assets/images/2023_summer_unit1_en/page_7.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 8,
+        "image_path": "assets/images/2023_summer_unit1_en/page_8.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 9,
+        "image_path": "assets/images/2023_summer_unit1_en/page_9.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 10,
+        "image_path": "assets/images/2023_summer_unit1_en/page_10.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 11,
+        "image_path": "assets/images/2023_summer_unit1_en/page_11.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 12,
+        "image_path": "assets/images/2023_summer_unit1_en/page_12.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 13,
+        "image_path": "assets/images/2023_summer_unit1_en/page_13.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 14,
+        "image_path": "assets/images/2023_summer_unit1_en/page_14.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 15,
+        "image_path": "assets/images/2023_summer_unit1_en/page_15.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 16,
+        "image_path": "assets/images/2023_summer_unit1_en/page_16.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 17,
+        "image_path": "assets/images/2023_summer_unit1_en/page_17.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 18,
+        "image_path": "assets/images/2023_summer_unit1_en/page_18.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 19,
+        "image_path": "assets/images/2023_summer_unit1_en/page_19.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 20,
+        "image_path": "assets/images/2023_summer_unit1_en/page_20.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 21,
+        "image_path": "assets/images/2023_summer_unit1_en/page_21.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 22,
+        "image_path": "assets/images/2023_summer_unit1_en/page_22.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 23,
+        "image_path": "assets/images/2023_summer_unit1_en/page_23.png",
+        "pdf_id": "2023_summer_unit1_en"
+      },
+      {
+        "page_number": 24,
+        "image_path": "assets/images/2023_summer_unit1_en/page_24.png",
+        "pdf_id": "2023_summer_unit1_en"
+      }
+    ]
+  }
+}
