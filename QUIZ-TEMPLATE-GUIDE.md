@@ -45,6 +45,16 @@ type Translation = {
   category2: string;
   category2Desc: string;
   // ... etc
+
+  // Active Recall & Study Context
+  showOptions: string;
+  keyConcepts: string;
+  conceptsTitle: string;
+  concepts: {
+    category1: string;
+    category2: string;
+    // ... etc
+  };
 };
 ```
 
@@ -159,7 +169,42 @@ For quizzes with images/descriptions per category, add this before the questions
 </div>
 ```
 
-### Step 7: Add to App Component
+### Step 7: Add Active Recall & Key Concepts
+
+To support formative learning, add the "Key Concepts" section and "Active Recall" state:
+
+1. **Update State**:
+```typescript
+const [revealed, setRevealed] = useState<Set<number>>(new Set());
+const [showConcepts, setShowConcepts] = useState(true);
+```
+
+2. **Add Toggle Function**:
+```typescript
+const toggleReveal = (id: number) => {
+  const newRevealed = new Set(revealed);
+  if (newRevealed.has(id)) newRevealed.delete(id);
+  else newRevealed.add(id);
+  setRevealed(newRevealed);
+};
+```
+
+3. **Update Reset**:
+```typescript
+const handleReset = () => {
+  // ... existing reset logic
+  setRevealed(new Set());
+  setShowConcepts(true);
+};
+```
+
+4. **Render Key Concepts**:
+Add the collapsible cheat sheet at the top of the quiz.
+
+5. **Render Active Recall Options**:
+Wrap the options mapping in a condition checking `!submitted && !revealed.has(q.id)`. Show a "Show Options" button if true.
+
+### Step 8: Add to App Component
 
 Update `src/App.tsx` to include your new quiz:
 

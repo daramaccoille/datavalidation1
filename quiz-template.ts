@@ -38,6 +38,10 @@ export interface BaseTranslation {
   answerMore: string;
   moreQuestions: string;
   moreQuestionsPlural: string;
+  showOptions: string;
+  keyConcepts: string;
+  conceptsTitle: string;
+  concepts: Record<string, string>;
 }
 
 /**
@@ -124,7 +128,11 @@ const exampleTranslations: Record<Language, ProgrammingTranslation> = {
     functions: "Functions",
     functionsDesc: "Reusable code blocks",
     arrays: "Arrays",
-    arraysDesc: "Data collections"
+    arraysDesc: "Data collections",
+    showOptions: "Show Options",
+    keyConcepts: "Key Concepts",
+    conceptsTitle: "Key Concepts for this Question",
+    concepts: {}
   },
   ga: {
     title: "Tráth na gCeist ar Choincheapa Ríomhchlárúcháin",
@@ -142,7 +150,11 @@ const exampleTranslations: Record<Language, ProgrammingTranslation> = {
     functions: "Feidhmeanna",
     functionsDesc: "Bloic chóid in-athúsáidte",
     arrays: "Eagair",
-    arraysDesc: "Bailiúcháin sonraí"
+    arraysDesc: "Bailiúcháin sonraí",
+    showOptions: "Taispeáin Roghanna",
+    keyConcepts: "Príomhchoincheapa",
+    conceptsTitle: "Príomhchoincheapa don Cheist seo",
+    concepts: {}
   }
 };
 

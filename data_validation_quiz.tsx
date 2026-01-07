@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, Eye, ChevronDown, ChevronUp } from 'lucide-react';
 
 type Language = 'en' | 'ga';
 type Category = 'presence' | 'length' | 'format' | 'type' | 'range';
@@ -31,11 +31,21 @@ type Translation = {
   typeDesc: string;
   range: string;
   rangeDesc: string;
+  showOptions: string;
+  keyConcepts: string;
+  conceptsTitle: string;
+  concepts: {
+    presence: string;
+    length: string;
+    format: string;
+    type: string;
+    range: string;
+  };
 };
 
 const DataValidationQuiz = () => {
   const [language, setLanguage] = useState<Language>('en');
-  
+
   const translations: Record<Language, Translation> = {
     en: {
       title: "Data Validation Quiz 🔍",
@@ -55,7 +65,17 @@ const DataValidationQuiz = () => {
       type: "Type",
       typeDesc: "Data type checking",
       range: "Range",
-      rangeDesc: "Value boundaries"
+      rangeDesc: "Value boundaries",
+      showOptions: "Show Options",
+      keyConcepts: "Key Concepts (Cheat Sheet)",
+      conceptsTitle: "Quick Reference",
+      concepts: {
+        presence: "Must not be empty",
+        length: "Character count limits",
+        format: "Follows specific pattern (RegEx)",
+        type: "Correct data type (Integer, Boolean, etc.)",
+        range: "Within min/max limits"
+      }
     },
     ga: {
       title: "Tráth na gCeist ar Bhailíochtú Sonraí 🔍",
@@ -75,7 +95,17 @@ const DataValidationQuiz = () => {
       type: "Cineál",
       typeDesc: "Seiceáil cineál sonraí",
       range: "Raon",
-      rangeDesc: "Teorainneacha luacha"
+      rangeDesc: "Teorainneacha luacha",
+      showOptions: "Taispeáin Roghanna",
+      keyConcepts: "Príomhchoincheapa (Bileog Cheat)",
+      conceptsTitle: "Tagairt Thapa",
+      concepts: {
+        presence: "Ní mór nach mbeadh sé folamh",
+        length: "Teorainneacha líon carachtar",
+        format: "Leanann patrún ar leith (RegEx)",
+        type: "Cineál sonraí ceart (Slánuimhir, Boole, srl.)",
+        range: "Laistigh de theorainneacha íos/uasmhéid"
+      }
     }
   };
 
@@ -736,6 +766,8 @@ const DataValidationQuiz = () => {
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const [showConcepts, setShowConcepts] = useState(true);
 
   const t = translations[language];
 
@@ -760,6 +792,18 @@ const DataValidationQuiz = () => {
     setSubmitted(false);
     setScore(0);
     setCorrectCount(0);
+    setRevealed(new Set());
+    setShowConcepts(true);
+  };
+
+  const toggleReveal = (id: number) => {
+    const newRevealed = new Set(revealed);
+    if (newRevealed.has(id)) {
+      newRevealed.delete(id);
+    } else {
+      newRevealed.add(id);
+    }
+    setRevealed(newRevealed);
   };
 
   return (
@@ -775,138 +819,177 @@ const DataValidationQuiz = () => {
                 {t.subtitle}
               </p>
             </div>
-            
-            <div className="bg-gray-50 rounded-lg p-6 mb-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">Validation Categories:</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    {t.presence}
-                  </span>
-                  <span className="text-sm text-gray-600">{t.presenceDesc}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                    {t.length}
-                  </span>
-                  <span className="text-sm text-gray-600">{t.lengthDesc}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
-                    {t.format}
-                  </span>
-                  <span className="text-sm text-gray-600">{t.formatDesc}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
-                    {t.type}
-                  </span>
-                  <span className="text-sm text-gray-600">{t.typeDesc}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                    {t.range}
-                  </span>
-                  <span className="text-sm text-gray-600">{t.rangeDesc}</span>
-                </div>
+          </div>
+
+          <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-6 mb-6">
+            <button
+              onClick={() => setShowConcepts(!showConcepts)}
+              className="flex items-center justify-between w-full text-left"
+            >
+              <h2 className="text-xl font-bold text-indigo-900 flex items-center gap-2">
+                <span className="text-2xl">🧠</span>
+                {t.keyConcepts}
+              </h2>
+              {showConcepts ? <ChevronUp className="text-indigo-600" /> : <ChevronDown className="text-indigo-600" />}
+            </button>
+
+            {showConcepts && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                {(Object.entries(t.concepts) as [string, string][]).map(([key, desc]) => (
+                  <div key={key} className="bg-white p-3 rounded-lg shadow-sm border-l-4 border-indigo-400">
+                    <div className="font-bold text-gray-700 capitalize">
+                      {t[key as keyof typeof t.concepts] || key}
+                    </div>
+                    <div className="text-sm text-gray-600">{desc}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-6 mb-6">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Validation Categories:</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                  {t.presence}
+                </span>
+                <span className="text-sm text-gray-600">{t.presenceDesc}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  {t.length}
+                </span>
+                <span className="text-sm text-gray-600">{t.lengthDesc}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                  {t.format}
+                </span>
+                <span className="text-sm text-gray-600">{t.formatDesc}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
+                  {t.type}
+                </span>
+                <span className="text-sm text-gray-600">{t.typeDesc}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                  {t.range}
+                </span>
+                <span className="text-sm text-gray-600">{t.rangeDesc}</span>
               </div>
             </div>
           </div>
-          
-          {submitted && (
-            <div className={`p-4 rounded-lg mb-4 ${score >= 70 ? 'bg-green-100 border-2 border-green-300' : 'bg-yellow-100 border-2 border-yellow-300'}`}>
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-semibold">
-                  {t.yourScore}: {score}% ({correctCount}/{questions.length})
-                </span>
+        </div>
+
+        {submitted && (
+          <div className={`p-4 rounded-lg mb-4 ${score >= 70 ? 'bg-green-100 border-2 border-green-300' : 'bg-yellow-100 border-2 border-yellow-300'}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-semibold">
+                {t.yourScore}: {score}% ({correctCount}/{questions.length})
+              </span>
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                <RotateCcw size={18} />
+                {t.resetQuiz}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {questions.map((q, index) => {
+          const isAnswered = answers[q.id] !== undefined;
+          const isCorrect = isAnswered && answers[q.id] === q.correct;
+          const isIncorrect = submitted && (!isAnswered || answers[q.id] !== q.correct);
+
+          return (
+            <div key={q.id} className={`rounded-lg p-6 mb-6 ${submitted && isIncorrect ? 'bg-red-50 border-2 border-red-200' : 'bg-gray-50'}`}>
+              <div className="flex justify-between items-start mb-4">
+                <div className="flex items-center gap-2">
+                  {submitted && isCorrect && (
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  )}
+                  {submitted && isIncorrect && (
+                    <XCircle className="w-5 h-5 text-red-600" />
+                  )}
+                </div>
                 <button
-                  onClick={handleReset}
-                  className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg hover:bg-gray-50 transition-colors"
+                  onClick={() => setLanguage(language === 'en' ? 'ga' : 'en')}
+                  className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold"
                 >
-                  <RotateCcw size={18} />
-                  {t.resetQuiz}
+                  {language === 'en' ? 'GA' : 'EN'}
                 </button>
               </div>
-            </div>
-          )}
-          
-          {questions.map((q, index) => {
-            const isAnswered = answers[q.id] !== undefined;
-            const isCorrect = isAnswered && answers[q.id] === q.correct;
-            const isIncorrect = submitted && (!isAnswered || answers[q.id] !== q.correct);
-
-            return (
-              <div key={q.id} className={`rounded-lg p-6 mb-6 ${submitted && isIncorrect ? 'bg-red-50 border-2 border-red-200' : 'bg-gray-50'}`}>
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center gap-2">
-                    {submitted && isCorrect && (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                    )}
-                    {submitted && isIncorrect && (
-                      <XCircle className="w-5 h-5 text-red-600" />
-                    )}
-                  </div>
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                {index + 1}. {q.question[language]}
+              </h3>
+              <div className="space-y-2">
+                {!submitted && !revealed.has(q.id) ? (
                   <button
-                    onClick={() => setLanguage(language === 'en' ? 'ga' : 'en')}
-                    className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold"
+                    onClick={() => toggleReveal(q.id)}
+                    className="w-full py-8 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all flex flex-col items-center gap-2 group"
                   >
-                    {language === 'en' ? 'GA' : 'EN'}
+                    <Eye className="w-8 h-8 group-hover:scale-110 transition-transform" />
+                    <span className="font-semibold">{t.showOptions}</span>
                   </button>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                  {index + 1}. {q.question[language]}
-                </h3>
-                <div className="space-y-2">
-                  {q.options[language].map((option, optionIndex) => (
-                    <label key={optionIndex} className={`flex items-center gap-3 p-3 rounded-lg ${!submitted ? 'hover:bg-white cursor-pointer' : 'cursor-not-allowed'}`}>
-                      <input
-                        type="radio"
-                        name={`question-${q.id}`}
-                        checked={answers[q.id] === optionIndex}
-                        onChange={() => !submitted && handleAnswer(q.id, optionIndex)}
-                        disabled={submitted}
-                        className="w-4 h-4 text-indigo-600"
-                      />
-                      <span className="text-gray-700">{option}</span>
-                      {submitted && answers[q.id] === optionIndex && (
-                        <div className="ml-auto">
-                          {answers[q.id] === q.correct ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
-                          ) : (
-                            <XCircle className="w-5 h-5 text-red-600" />
-                          )}
-                        </div>
-                      )}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-          
-          <div className="text-center mt-6">
-            <button
-              onClick={handleSubmit}
-              disabled={Object.keys(answers).length === 0}
-              className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-semibold"
-            >
-              {t.submitAnswers}
-            </button>
-          </div>
-          
-          {submitted && (
-            <div className="text-center mt-6 p-4 bg-gray-50 rounded-lg">
-              <div className="text-2xl font-bold text-gray-800">
-                {t.yourScore}: {score}%
-              </div>
-              <div className="text-sm text-gray-600 mt-1">
-                ({correctCount} out of {questions.length} questions answered correctly)
+                ) : (
+                  <div className="animate-fadeIn">
+                    {q.options[language].map((option, optionIndex) => (
+                      <label key={optionIndex} className={`flex items-center gap-3 p-3 rounded-lg ${!submitted ? 'hover:bg-white cursor-pointer' : 'cursor-not-allowed'}`}>
+                        <input
+                          type="radio"
+                          name={`question-${q.id}`}
+                          checked={answers[q.id] === optionIndex}
+                          onChange={() => !submitted && handleAnswer(q.id, optionIndex)}
+                          disabled={submitted}
+                          className="w-4 h-4 text-indigo-600"
+                        />
+                        <span className="text-gray-700">{option}</span>
+                        {submitted && answers[q.id] === optionIndex && (
+                          <div className="ml-auto">
+                            {answers[q.id] === q.correct ? (
+                              <CheckCircle className="w-5 h-5 text-green-600" />
+                            ) : (
+                              <XCircle className="w-5 h-5 text-red-600" />
+                            )}
+                          </div>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
-          )}
+          );
+        })}
+
+        <div className="text-center mt-6">
+          <button
+            onClick={handleSubmit}
+            disabled={Object.keys(answers).length === 0}
+            className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-semibold"
+          >
+            {t.submitAnswers}
+          </button>
         </div>
+
+        {submitted && (
+          <div className="text-center mt-6 p-4 bg-gray-50 rounded-lg">
+            <div className="text-2xl font-bold text-gray-800">
+              {t.yourScore}: {score}%
+            </div>
+            <div className="text-sm text-gray-600 mt-1">
+              ({correctCount} out of {questions.length} questions answered correctly)
+            </div>
+          </div>
+        )}
       </div>
     </div>
+
   );
 };
 

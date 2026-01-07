@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, Eye, ChevronDown, ChevronUp } from 'lucide-react';
 
 type Language = 'en' | 'ga';
 type Category = 'topologies' | 'acronyms' | 'technologies' | 'resources';
@@ -29,6 +29,15 @@ type Translation = {
   technologiesDesc: string;
   resources: string;
   resourcesDesc: string;
+  showOptions: string;
+  keyConcepts: string;
+  conceptsTitle: string;
+  concepts: {
+    topologies: string;
+    acronyms: string;
+    technologies: string;
+    resources: string;
+  };
 };
 
 const NetworkTechnologiesQuiz = () => {
@@ -51,7 +60,16 @@ const NetworkTechnologiesQuiz = () => {
       technologies: "Technologies",
       technologiesDesc: "Bluetooth, WiFi, Fibre",
       resources: "Resources",
-      resourcesDesc: "NIC, Router, Switch"
+      resourcesDesc: "NIC, Router, Switch",
+      showOptions: "Show Options",
+      keyConcepts: "Key Concepts",
+      conceptsTitle: "Key Concepts for this Question",
+      concepts: {
+        topologies: "Structure: Bus (Single cable), Star (Central hub), Ring (Circular chain)",
+        acronyms: "Terms: LAN (Local), WAN (Wide), HTTP (Web), IoT (Smart devices)",
+        technologies: "Tech: Bluetooth (Short range), WiFi (Wireless LAN), Fibre (Light speed), 5G (Mobile)",
+        resources: "Hardware: NIC (Card), Router (Connects networks), Switch (Connects devices)"
+      }
     },
     ga: {
       title: "Tráth na gCeist ar Theicneolaíochtaí Líonra",
@@ -69,7 +87,16 @@ const NetworkTechnologiesQuiz = () => {
       technologies: "Teicneolaíochtaí",
       technologiesDesc: "Bluetooth, WiFi, Snáithín",
       resources: "Acmhainní",
-      resourcesDesc: "NIC, Ródaire, Lasc"
+      resourcesDesc: "NIC, Ródaire, Lasc",
+      showOptions: "Taispeáin Roghanna",
+      keyConcepts: "Príomhchoincheapa",
+      conceptsTitle: "Príomhchoincheapa don Cheist seo",
+      concepts: {
+        topologies: "Struchtúr: Bus (Cábla singil), Réalta (Mol lárnach), Fáinne (Slabhra ciorclach)",
+        acronyms: "Téarmaí: LAN (Áitiúil), WAN (Fairsing), HTTP (Gréasáin), IoT (Rudaí cliste)",
+        technologies: "Teic: Bluetooth (Raon gearr), WiFi (LAN gan sreang), Snáithín (Luas solais), 5G (Soghluaiste)",
+        resources: "Crua-earraí: NIC (Cárta), Ródaire (Nascann líonraí), Lasc (Nascann gléasanna)"
+      }
     }
   };
 
@@ -607,6 +634,8 @@ const NetworkTechnologiesQuiz = () => {
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const [showConcepts, setShowConcepts] = useState(true);
 
   const t = translations[language];
 
@@ -631,6 +660,18 @@ const NetworkTechnologiesQuiz = () => {
     setSubmitted(false);
     setScore(0);
     setCorrectCount(0);
+    setRevealed(new Set());
+    setShowConcepts(true);
+  };
+
+  const toggleReveal = (id: number) => {
+    const newRevealed = new Set(revealed);
+    if (newRevealed.has(id)) {
+      newRevealed.delete(id);
+    } else {
+      newRevealed.add(id);
+    }
+    setRevealed(newRevealed);
   };
 
   const getCategoryColor = (category: Category) => {
@@ -655,6 +696,32 @@ const NetworkTechnologiesQuiz = () => {
               <p className="text-gray-600 mb-6">
                 {t.subtitle}
               </p>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-100 rounded-lg p-6 mb-6">
+              <button
+                onClick={() => setShowConcepts(!showConcepts)}
+                className="flex items-center justify-between w-full text-left"
+              >
+                <h2 className="text-xl font-bold text-blue-900 flex items-center gap-2">
+                  <span className="text-2xl">🌐</span>
+                  {t.keyConcepts}
+                </h2>
+                {showConcepts ? <ChevronUp className="text-blue-600" /> : <ChevronDown className="text-blue-600" />}
+              </button>
+
+              {showConcepts && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  {(Object.entries(t.concepts) as [string, string][]).map(([key, desc]) => (
+                    <div key={key} className="bg-white p-3 rounded-lg shadow-sm border-l-4 border-blue-400">
+                      <div className="font-bold text-gray-700 capitalize">
+                        {t[key as keyof typeof t.concepts] || key}
+                      </div>
+                      <div className="text-sm text-gray-600">{desc}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="bg-gray-50 rounded-lg p-6 mb-6">
@@ -821,28 +888,40 @@ const NetworkTechnologiesQuiz = () => {
                   {index + 1}. {q.question[language]}
                 </h3>
                 <div className="space-y-2">
-                  {q.options[language].map((option, optionIndex) => (
-                    <label key={optionIndex} className={`flex items-center gap-3 p-3 rounded-lg ${!submitted ? 'hover:bg-white cursor-pointer' : 'cursor-not-allowed'}`}>
-                      <input
-                        type="radio"
-                        name={`question-${q.id}`}
-                        checked={answers[q.id] === optionIndex}
-                        onChange={() => !submitted && handleAnswer(q.id, optionIndex)}
-                        disabled={submitted}
-                        className="w-4 h-4 text-indigo-600"
-                      />
-                      <span className="text-gray-700">{option}</span>
-                      {submitted && answers[q.id] === optionIndex && (
-                        <div className="ml-auto">
-                          {answers[q.id] === q.correct ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
-                          ) : (
-                            <XCircle className="w-5 h-5 text-red-600" />
+                  {!submitted && !revealed.has(q.id) ? (
+                    <button
+                      onClick={() => toggleReveal(q.id)}
+                      className="w-full py-8 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition-all flex flex-col items-center gap-2 group"
+                    >
+                      <Eye className="w-8 h-8 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">{t.showOptions}</span>
+                    </button>
+                  ) : (
+                    <div className="animate-fadeIn">
+                      {q.options[language].map((option, optionIndex) => (
+                        <label key={optionIndex} className={`flex items-center gap-3 p-3 rounded-lg ${!submitted ? 'hover:bg-white cursor-pointer' : 'cursor-not-allowed'}`}>
+                          <input
+                            type="radio"
+                            name={`question-${q.id}`}
+                            checked={answers[q.id] === optionIndex}
+                            onChange={() => !submitted && handleAnswer(q.id, optionIndex)}
+                            disabled={submitted}
+                            className="w-4 h-4 text-blue-600"
+                          />
+                          <span className="text-gray-700">{option}</span>
+                          {submitted && answers[q.id] === optionIndex && (
+                            <div className="ml-auto">
+                              {answers[q.id] === q.correct ? (
+                                <CheckCircle className="w-5 h-5 text-green-600" />
+                              ) : (
+                                <XCircle className="w-5 h-5 text-red-600" />
+                              )}
+                            </div>
                           )}
-                        </div>
-                      )}
-                    </label>
-                  ))}
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             );
