@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 
 type Language = 'en' | 'ga';
-type Category = 'presence' | 'length' | 'format' | 'type';
+type Category = 'presence' | 'length' | 'format' | 'type' | 'range';
 
 interface Question {
   id: number;
@@ -29,6 +29,8 @@ type Translation = {
   formatDesc: string;
   type: string;
   typeDesc: string;
+  range: string;
+  rangeDesc: string;
 };
 
 const DataValidationQuiz = () => {
@@ -51,7 +53,9 @@ const DataValidationQuiz = () => {
       format: "Format",
       formatDesc: "Pattern matching",
       type: "Type",
-      typeDesc: "Data type checking"
+      typeDesc: "Data type checking",
+      range: "Range",
+      rangeDesc: "Value boundaries"
     },
     ga: {
       title: "Tráth na gCeist ar Bhailíochtú Sonraí 🔍",
@@ -69,7 +73,9 @@ const DataValidationQuiz = () => {
       format: "Formáid",
       formatDesc: "Meaitseáil phatrún",
       type: "Cineál",
-      typeDesc: "Seiceáil cineál sonraí"
+      typeDesc: "Seiceáil cineál sonraí",
+      range: "Raon",
+      rangeDesc: "Teorainneacha luacha"
     }
   };
 
@@ -593,6 +599,136 @@ const DataValidationQuiz = () => {
       },
       correct: 2,
       category: "type"
+    },
+    {
+      id: 41,
+      question: {
+        en: "Which validation ensures an age value is between 18 and 65?",
+        ga: "Cén bailíochtú a chinntíonn go bhfuil luach aoise idir 18 agus 65?"
+      },
+      options: {
+        en: ["Type check", "Length check", "Range check", "Format check"],
+        ga: ["Seiceáil cineáil", "Seiceáil faid", "Seiceáil raoin", "Seiceáil formáide"]
+      },
+      correct: 2,
+      category: "range"
+    },
+    {
+      id: 42,
+      question: {
+        en: "What validates that a product price is between $1 and $10,000?",
+        ga: "Cad a bhailíonn go bhfuil praghas táirge idir $1 agus $10,000?"
+      },
+      options: {
+        en: ["Format check", "Range check", "Type check", "Presence check"],
+        ga: ["Seiceáil formáide", "Seiceáil raoin", "Seiceáil cineáil", "Seiceáil láithreachta"]
+      },
+      correct: 1,
+      category: "range"
+    },
+    {
+      id: 43,
+      question: {
+        en: "Which check ensures a temperature reading is between -50°C and 50°C?",
+        ga: "Cén seiceáil a chinntíonn go bhfuil léamh teochta idir -50°C agus 50°C?"
+      },
+      options: {
+        en: ["Presence check", "Length check", "Range check", "Format check"],
+        ga: ["Seiceáil láithreachta", "Seiceáil faid", "Seiceáil raoin", "Seiceáil formáide"]
+      },
+      correct: 2,
+      category: "range"
+    },
+    {
+      id: 44,
+      question: {
+        en: "What validates a discount percentage is between 0% and 100%?",
+        ga: "Cad a bhailíonn go bhfuil céatadán lascaine idir 0% agus 100%?"
+      },
+      options: {
+        en: ["Type check", "Format check", "Range check", "Length check"],
+        ga: ["Seiceáil cineáil", "Seiceáil formáide", "Seiceáil raoin", "Seiceáil faid"]
+      },
+      correct: 2,
+      category: "range"
+    },
+    {
+      id: 45,
+      question: {
+        en: "Which validation confirms a rating value is between 1 and 5 stars?",
+        ga: "Cén bailíochtú a dheimhníonn go bhfuil luach rátála idir 1 agus 5 réalta?"
+      },
+      options: {
+        en: ["Range check", "Type check", "Presence check", "Format check"],
+        ga: ["Seiceáil raoin", "Seiceáil cineáil", "Seiceáil láithreachta", "Seiceáil formáide"]
+      },
+      correct: 0,
+      category: "range"
+    },
+    {
+      id: 46,
+      question: {
+        en: "What ensures a year of birth is between 1900 and the current year?",
+        ga: "Cad a chinntíonn go bhfuil bliain bhreithe idir 1900 agus an bhliain reatha?"
+      },
+      options: {
+        en: ["Format check", "Length check", "Range check", "Type check"],
+        ga: ["Seiceáil formáide", "Seiceáil faid", "Seiceáil raoin", "Seiceáil cineáil"]
+      },
+      correct: 2,
+      category: "range"
+    },
+    {
+      id: 47,
+      question: {
+        en: "Which check validates that a quantity ordered is between 1 and 999?",
+        ga: "Cén seiceáil a bhailíonn go bhfuil cainníocht ordaithe idir 1 agus 999?"
+      },
+      options: {
+        en: ["Presence check", "Type check", "Range check", "Format check"],
+        ga: ["Seiceáil láithreachta", "Seiceáil cineáil", "Seiceáil raoin", "Seiceáil formáide"]
+      },
+      correct: 2,
+      category: "range"
+    },
+    {
+      id: 48,
+      question: {
+        en: "What validates a test score is within 0 to 100 points?",
+        ga: "Cad a bhailíonn go bhfuil scór tástála laistigh de 0 go 100 pointe?"
+      },
+      options: {
+        en: ["Length check", "Range check", "Format check", "Presence check"],
+        ga: ["Seiceáil faid", "Seiceáil raoin", "Seiceáil formáide", "Seiceáil láithreachta"]
+      },
+      correct: 1,
+      category: "range"
+    },
+    {
+      id: 49,
+      question: {
+        en: "Which validation ensures a booking date is between today and 1 year ahead?",
+        ga: "Cén bailíochtú a chinntíonn go bhfuil dáta cur in áirithe idir inniu agus bliain amach romhainn?"
+      },
+      options: {
+        en: ["Type check", "Range check", "Format check", "Length check"],
+        ga: ["Seiceáil cineáil", "Seiceáil raoin", "Seiceáil formáide", "Seiceáil faid"]
+      },
+      correct: 1,
+      category: "range"
+    },
+    {
+      id: 50,
+      question: {
+        en: "What checks that a salary amount is within a reasonable range for the position?",
+        ga: "Cad a sheiceálann go bhfuil méid tuarastail laistigh de raon réasúnach don phost?"
+      },
+      options: {
+        en: ["Presence check", "Format check", "Range check", "Type check"],
+        ga: ["Seiceáil láithreachta", "Seiceáil formáide", "Seiceáil raoin", "Seiceáil cineáil"]
+      },
+      correct: 2,
+      category: "range"
     }
   ];
 
@@ -667,6 +803,12 @@ const DataValidationQuiz = () => {
                   </span>
                   <span className="text-sm text-gray-600">{t.typeDesc}</span>
                 </div>
+                <div className="flex items-center gap-3">
+                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                    {t.range}
+                  </span>
+                  <span className="text-sm text-gray-600">{t.rangeDesc}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -688,44 +830,59 @@ const DataValidationQuiz = () => {
             </div>
           )}
           
-          {questions.map((q, index) => (
-            <div key={q.id} className="bg-gray-50 rounded-lg p-6 mb-6">
-              <div className="flex justify-end mb-4">
-                <button
-                  onClick={() => setLanguage(language === 'en' ? 'ga' : 'en')}
-                  className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold"
-                >
-                  {language === 'en' ? 'GA' : 'EN'}
-                </button>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                {index + 1}. {q.question[language]}
-              </h3>
-              <div className="space-y-2">
-                {q.options[language].map((option, optionIndex) => (
-                  <label key={optionIndex} className="flex items-center gap-3 p-3 rounded-lg hover:bg-white cursor-pointer">
-                    <input
-                      type="radio"
-                      name={`question-${q.id}`}
-                      checked={answers[q.id] === optionIndex}
-                      onChange={() => handleAnswer(q.id, optionIndex)}
-                      className="w-4 h-4 text-indigo-600"
-                    />
-                    <span className="text-gray-700">{option}</span>
-                    {submitted && answers[q.id] !== undefined && (
-                      <div className="ml-auto">
-                        {answers[q.id] === q.correct && optionIndex === q.correct ? (
-                          <CheckCircle className="w-5 h-5 text-green-600" />
-                        ) : answers[q.id] === optionIndex && answers[q.id] !== q.correct ? (
-                          <XCircle className="w-5 h-5 text-red-600" />
-                        ) : null}
-                      </div>
+          {questions.map((q, index) => {
+            const isAnswered = answers[q.id] !== undefined;
+            const isCorrect = isAnswered && answers[q.id] === q.correct;
+            const isIncorrect = submitted && (!isAnswered || answers[q.id] !== q.correct);
+
+            return (
+              <div key={q.id} className={`rounded-lg p-6 mb-6 ${submitted && isIncorrect ? 'bg-red-50 border-2 border-red-200' : 'bg-gray-50'}`}>
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex items-center gap-2">
+                    {submitted && isCorrect && (
+                      <CheckCircle className="w-5 h-5 text-green-600" />
                     )}
-                  </label>
-                ))}
+                    {submitted && isIncorrect && (
+                      <XCircle className="w-5 h-5 text-red-600" />
+                    )}
+                  </div>
+                  <button
+                    onClick={() => setLanguage(language === 'en' ? 'ga' : 'en')}
+                    className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold"
+                  >
+                    {language === 'en' ? 'GA' : 'EN'}
+                  </button>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                  {index + 1}. {q.question[language]}
+                </h3>
+                <div className="space-y-2">
+                  {q.options[language].map((option, optionIndex) => (
+                    <label key={optionIndex} className={`flex items-center gap-3 p-3 rounded-lg ${!submitted ? 'hover:bg-white cursor-pointer' : 'cursor-not-allowed'}`}>
+                      <input
+                        type="radio"
+                        name={`question-${q.id}`}
+                        checked={answers[q.id] === optionIndex}
+                        onChange={() => !submitted && handleAnswer(q.id, optionIndex)}
+                        disabled={submitted}
+                        className="w-4 h-4 text-indigo-600"
+                      />
+                      <span className="text-gray-700">{option}</span>
+                      {submitted && answers[q.id] === optionIndex && (
+                        <div className="ml-auto">
+                          {answers[q.id] === q.correct ? (
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <XCircle className="w-5 h-5 text-red-600" />
+                          )}
+                        </div>
+                      )}
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           
           <div className="text-center mt-6">
             <button
