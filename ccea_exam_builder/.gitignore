@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Node
+node_modules/
+dist/
+.DS_Store
+
+# App Specific
+quiz_app.db
+assets/pdf_downloads/
+# We keep assets/images since the user might want the processed images, 
+# although they are large. If they are too big, we should ignore them.
+# User said "push the relevant files". Processed images are derived data.
+# But without them the app needs to re-process PDFs.
+# Let's ignore PDF downloads but KEEP the images for now so it works out of box?
+# Or maybe ignore images too if they are huge?
+# "pdfs are processed into images" - usually we don't commit thousands of images.
+# But we DO need the `cf.png`.
+# Let's ignore the year-based folders in assets/images but keep any root images?
+# actually assets/images contains directories like 2025_summer_...
+# Let's ignore those directories but keep metadata.json?
+# metadata.json is in assets/metadata.json.
+# Let's exclude the bulk images to keep repo light.
+assets/images/20*
+assets/pdf_downloads/
+
+# Keep public/cf.png

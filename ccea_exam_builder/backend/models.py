@@ -34,12 +34,32 @@ class Topic(BaseModel):
     name: str
 
 class PageTag(BaseModel):
-    page_id: str # e.g. "2025_summer_unit1_en_page_1"
+    page_id: str
     topic: str
+    note: Optional[str] = None
 
+class Grade(BaseModel):
+    attempt_id: str
+    score: int # e.g. out of 100 or 10.
+    feedback: str
+    teacher_id: str
+
+# Bilingual Topics
 TOPICS = [
-    "Data", "Images", "Sounds", "Portability", "Spreadsheets", 
-    "Databases", "Software", "Hardware", "Cyberspace", 
-    "Network Security", "Networks", "Cloud", "Ethics", 
-    "Health & Safety", "Employment", "Apps"
+    {"id": "Data", "en": "Data", "ga": "Sonraí"},
+    {"id": "Images", "en": "Images", "ga": "Íomhánna"},
+    {"id": "Sounds", "en": "Sounds", "ga": "Fuaimeanna"},
+    {"id": "Portability", "en": "Portability", "ga": "iniompartha"},
+    {"id": "Spreadsheets", "en": "Spreadsheets", "ga": "Scidil"},
+    {"id": "Databases", "en": "Databases", "ga": "Bunachar Sonraí"},
+    {"id": "Software", "en": "Software", "ga": "Bogearraí"},
+    {"id": "Hardware", "en": "Hardware", "ga": "Crua-earraí"},
+    {"id": "Cyberspace", "en": "Cyberspace", "ga": "Cibearspás"},
+    # Network Security merged into Cyberspace/Networks
+    {"id": "Networks", "en": "Networks", "ga": "Líonraí"},
+    {"id": "Cloud", "en": "Cloud", "ga": "Scamall"},
+    {"id": "Ethics", "en": "Ethics", "ga": "Eitic"},
+    {"id": "Health & Safety", "en": "Health & Safety", "ga": "Sláinte & Sábháilteacht"},
+    {"id": "Employment", "en": "Employment", "ga": "Fostaíocht"},
+    {"id": "Apps", "en": "Apps", "ga": "Feidhmchláir"}
 ]

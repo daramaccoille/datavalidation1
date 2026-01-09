@@ -8,7 +8,7 @@ import sqlite3
 import uuid
 from datetime import datetime
 from typing import List, Dict, Any
-from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag
+from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag, Grade
 
 app = FastAPI()
 
@@ -51,11 +51,28 @@ def init_db():
         timestamp TEXT,
         FOREIGN KEY(user_id) REFERENCES users(id)
     )''')
+    # Update page_tags to include note: simplified, just drop/recreate or alter if exists?
+    # For MVP dev: just create if not exists, but we added a column. 
+    # Let's try `ALTER TABLE` in a try block or just check columns.
     c.execute('''CREATE TABLE IF NOT EXISTS page_tags (
         page_id TEXT,
         topic TEXT,
+        note TEXT,
         PRIMARY KEY (page_id, topic)
     )''')
+    try:
+        c.execute("ALTER TABLE page_tags ADD COLUMN note TEXT")
+    except sqlite3.OperationalError:
+        pass # Already exists
+        
+    c.execute('''CREATE TABLE IF NOT EXISTS grades (
+        attempt_id TEXT PRIMARY KEY,
+        score INTEGER,
+        feedback TEXT,
+        teacher_id TEXT,
+        FOREIGN KEY(attempt_id) REFERENCES attempts(id)
+    )''')
+    
     conn.commit()
     conn.close()
 
@@ -92,25 +109,6 @@ def get_quizzes(topic: str = None):
 
     for quiz_id, content in data.items():
         info = content["info"]
-        
-        # If filtering by topic, check if this quiz has any pages with that topic
-        # OR if we are in "Tagging Mode" (topic=null), return everything.
-        # But wait, identifying if a quiz has specific pages is tricky without filtering the pages themselves.
-        # For now, if a topic is selected, we might want to return a "Filtered Quiz" object which only contains relevant pages?
-        # That might break the frontend which expects full quizzes.
-        # Let's keep returning full quizzes for now, but maybe add a flag "has_topic".
-        # Better yet: The frontend asks for a quiz, and we filter pages THERE or here.
-        # Let's leave quiz listing as is, but maybe prioritize? 
-        
-        # If tagged_pages exists, we could check if any page in this quiz is in tagged_pages.
-        # `quiz_id` itself isn't the page_id prefix exactly in all cases?
-        # In `process_pdfs.py`, `pdf_id` is the item_id. 
-        # Page ID constructed in `convert_pdf_to_images` isn't explicitly saved in metadata distinct from file path?
-        # Actually `convert_pdf_to_images` makes `metadata_entries`.
-        # We need to ensure we can match `page_id` used in `page_tags` to pages in `metadata.json`.
-        # In process_pdfs key `pdf_id` is used.
-        # Let's assume page_id = "{pdf_id}_page_{page_number}".
-        
         quizzes.append({
             "id": quiz_id,
             "info": info
@@ -130,55 +128,101 @@ def get_quiz_details(quiz_id: str, topic: str = None):
         conn = get_db()
         c = conn.cursor()
         # Get pages for this topic
-        c.execute("SELECT page_id FROM page_tags WHERE topic = ?", (topic,))
+        c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic,))
         rows = c.fetchall()
-        tagged_page_ids = {row['page_id'] for row in rows}
-        
-        # Filter pages
-        # We need to construct the page_id for each page to check.
-        # See process_pdfs.py: "pdf_id": item_id is in each page entry.
-        # And we assume we'll use `{pdf_id}_page_{page_number}` as unique ID.
+        # Map page_id -> note
+        tagged_map = {row['page_id']: row['note'] for row in rows}
         
         filtered_pages = []
         for page in quiz['pages']:
-            # Construct ID
             p_id = f"{quiz_id}_page_{page['page_number']}"
-            if p_id in tagged_page_ids:
-                filtered_pages.append(page)
+            if p_id in tagged_map:
+                # Add the note to the page object for frontend display
+                p_copy = page.copy()
+                p_copy['tag_note'] = tagged_map[p_id]
+                filtered_pages.append(p_copy)
         
-        # If we have tagged pages, only return those.
-        # If no pages are tagged for this topic in this quiz, maybe return None or empty?
-        # Or if the quiz itself was returned in the list, it implies it might be relevant.
-        # If strict filtering:
         if filtered_pages:
            return {**quiz, "pages": filtered_pages}
         else:
-           # If no strict tags found, return all? Or empty?
-           # Let's return empty pages to show "No questions for this topic in this paper"
            return {**quiz, "pages": []}
 
     return quiz
+
+@app.get("/topic_quiz/{topic_id}")
+def get_topic_quiz(topic_id: str, lang: str = 'en'):
+    """Aggregate all pages for a specific topic across all matching PDFs."""
+    data = load_metadata()
+    conn = get_db()
+    c = conn.cursor()
+    
+    # 1. Get all pages tagged with this topic with notes
+    c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic_id,))
+    rows = c.fetchall()
+    
+    # Map page_id -> note
+    tagged_map = {row['page_id']: row['note'] for row in rows}
+    
+    # 2. Iterate metadata to find matching pages and collate
+    collated_pages = []
+    
+    # Sort quizzes by year descending to order questions
+    sorted_quizzes = sorted(
+        data.items(), 
+        key=lambda item: str(item[1]['info']['year']), 
+        reverse=True
+    )
+    
+    for quiz_id, content in sorted_quizzes:
+        info = content["info"]
+        
+        # Filter by language
+        if info.get('language') != lang:
+            continue
+            
+        # Check pages in this quiz
+        for page in content['pages']:
+            p_id = f"{quiz_id}_page_{page['page_number']}"
+            if p_id in tagged_map:
+                # Create a page object with context info
+                p_copy = page.copy()
+                p_copy['tag_note'] = tagged_map[p_id]
+                p_copy['context_label'] = f"{info['year']} {info['exam_board']}" # e.g. "2025 CCEA"
+                p_copy['original_pdf_id'] = quiz_id # CRITICAL: For submission logic
+                collated_pages.append(p_copy)
+                
+    if not collated_pages:
+        raise HTTPException(status_code=404, detail="No questions found for this topic/language.")
+        
+    return {
+        "id": f"collated_{topic_id}_{lang}",
+        "info": {
+            "id": f"collated_{topic_id}_{lang}",
+            "year": "Collated",
+            "exam_board": "Multiple",
+            "language": lang,
+            "topic": topic_id
+        },
+        "pages": collated_pages
+    }
 
 @app.get("/tags/{quiz_id}")
 def get_quiz_tags(quiz_id: str):
     """Get all tags for a specific quiz."""
     conn = get_db()
     c = conn.cursor()
-    # We want all tags where page_id starts with quiz_id
-    # SQL LIKE
-    c.execute("SELECT page_id, topic FROM page_tags WHERE page_id LIKE ?", (f"{quiz_id}%",))
+    c.execute("SELECT page_id, topic, note FROM page_tags WHERE page_id LIKE ?", (f"{quiz_id}%",))
     rows = c.fetchall()
-    return [{"page_id": row['page_id'], "topic": row['topic']} for row in rows]
+    return [{"page_id": row['page_id'], "topic": row['topic'], "note": row['note']} for row in rows]
 
 @app.post("/tags")
 def add_tag(tag: PageTag):
     conn = get_db()
     c = conn.cursor()
-    # UPSERT or INSERT IGNORE?
-    # Using INSERT OR IGNORE
-    c.execute("INSERT OR IGNORE INTO page_tags (page_id, topic) VALUES (?, ?)", (tag.page_id, tag.topic))
+    # Replace (Upsert) to handle note updates
+    c.execute("INSERT OR REPLACE INTO page_tags (page_id, topic, note) VALUES (?, ?, ?)", (tag.page_id, tag.topic, tag.note))
     conn.commit()
-    return {"status": "success", "page_id": tag.page_id, "topic": tag.topic}
+    return {"status": "success", "page_id": tag.page_id, "topic": tag.topic, "note": tag.note}
 
 @app.delete("/tags")
 def remove_tag(tag: PageTag):
@@ -197,9 +241,6 @@ def login(user_data: UserLogin):
     
     # TEACHER AUTH BACKDOOR
     if user_data.email.lower().endswith("@teacher.com") or user_data.pin == "9999":
-         # Return a special teacher user or just a flag?
-         # For simplicity, let's create a user but maybe client checks logic?
-         # Or we return role: 'teacher'
          pass
 
     c.execute("SELECT * FROM users WHERE email = ?", (user_data.email,))
@@ -248,11 +289,29 @@ def submit_attempt(submission: AttemptSubmission):
     
     return {"status": "success", "attempt_id": attempt_id}
 
+# --- Grading ---
+
+@app.post("/grade_attempt")
+def grade_attempt(grade: Grade):
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
+              (grade.attempt_id, grade.score, grade.feedback, grade.teacher_id))
+    conn.commit()
+    return {"status": "graded"}
+
 @app.get("/history/{user_id}")
 def get_history(user_id: str):
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT * FROM attempts WHERE user_id = ? ORDER BY timestamp DESC", (user_id,))
+    # Left join grades to see score
+    c.execute("""
+        SELECT a.*, g.score, g.feedback 
+        FROM attempts a 
+        LEFT JOIN grades g ON a.id = g.attempt_id
+        WHERE a.user_id = ? 
+        ORDER BY a.timestamp DESC
+    """, (user_id,))
     rows = c.fetchall()
     
     history = []
@@ -261,7 +320,10 @@ def get_history(user_id: str):
             "id": row['id'],
             "quiz_id": row['quiz_id'],
             "timestamp": row['timestamp'],
-            "answers_count": len(json.loads(row['answers_json']))
+            "answers_count": len(json.loads(row['answers_json'])),
+            "score": row['score'],
+            "feedback": row['feedback'],
+            "answers": json.loads(row['answers_json']) # Return full answers for detailed view if needed
         })
     return history
 
