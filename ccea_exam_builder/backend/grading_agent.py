@@ -47,28 +47,36 @@ def format_quiz_context(questions, answers_json):
     
     return json.dumps(answers, indent=2)
 
-def agent_grade_attempt(answers_json, mark_scheme_text=None):
+def agent_grade_attempt(answers_json, quiz_id, assets_dir):
     """
-    Uses Gemini to grade the attempt.
+    Uses Gemini to grade the attempt, injecting Mark Scheme context if available.
     """
     try:
+        # 1. Get Mark Scheme Text
+        from mark_scheme_parser import MarkSchemeParser
+        parser = MarkSchemeParser(assets_dir)
+        mark_scheme_text = parser.get_mark_scheme_text(quiz_id)
+        
         answers = json.loads(answers_json)
         attempt_text = "\n".join([f"Q: {a['question_id']}\nA: {a['answer_text']}" for a in answers])
         
+        system_prompt = "You are a strict GCSE Digital Technology teacher."
+        if mark_scheme_text:
+            system_prompt += " Use the official Mark Scheme provided below to grade the answers accuratey."
+        
         prompt = f"""
-        You are a strict GCSE Digital Technology teacher.
+        {system_prompt}
         
         Task: Grade the following student answers.
-        Since we do not have the exact question text available right now, evaluate the quality, terminology, and depth of the answers.
         
         Student Answers:
         {attempt_text}
         
-        If a Mark Scheme is provided below, use it:
-        {mark_scheme_text if mark_scheme_text else "No specific mark scheme provided."}
+        Official Mark Scheme (Context):
+        {mark_scheme_text if mark_scheme_text else "No specific mark scheme text found. Grade based on expert knowledge of GCSE Digital Technology."}
         
         Output Requirements:
-        1. Give a score out of {len(answers) * 5} (assume 5 marks per question).
+        1. Give a score out of {len(answers) * 5} (Use your judgment based on the mark scheme).
         2. Provide short, constructive feedback (max 3 sentences).
         3. Return JSON format: {{ "score": <int>, "feedback": "<string>" }}
         """

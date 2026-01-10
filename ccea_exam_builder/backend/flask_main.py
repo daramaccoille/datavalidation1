@@ -322,7 +322,7 @@ def submit_attempt():
             
             # 2. Call AI Agent
             from grading_agent import agent_grade_attempt
-            ai_result = agent_grade_attempt(answers_json)
+            ai_result = agent_grade_attempt(answers_json, submission.quiz_id, ASSETS_DIR)
             
             # 3. Save Grade
             # Assume max score is 5 per question for now
