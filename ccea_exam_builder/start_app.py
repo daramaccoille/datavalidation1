@@ -10,7 +10,7 @@ def main():
     backend_script = os.path.join(base_dir, "backend", "main.py")
     frontend_dir = os.path.join(base_dir, "frontend")
 
-    print("[1/3] Starting Backend (FastAPI)...")
+    print("[1/3] Starting Backend (Flask)...")
     # Using python to run the backend module directly if possible or uvicorn
     # process_pdfs.py used python, so backend should too.
     # main.py has `if __name__ == "__main__": uvicorn...` so we can run it as script

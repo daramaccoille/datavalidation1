@@ -1,33 +1,44 @@
-
-from fastapi import FastAPI, HTTPException, Depends
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from flask import Flask, request, jsonify, send_from_directory, abort
+from flask_cors import CORS
 import json
 import os
 import sqlite3
 import uuid
 from datetime import datetime
-from typing import List, Dict, Any
+from functools import wraps
 from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag, Grade
 
-app = FastAPI()
-
-# Enable CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
+# Calculate absolute paths to avoid CWD issues on hosting platforms
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 METADATA_FILE = os.path.join(ASSETS_DIR, "metadata.json")
 DB_FILE = os.path.join(BASE_DIR, "quiz_app.db")
+DIST_DIR = os.path.join(BASE_DIR, "frontend", "dist")
 
-# Mount assets directory to serve images
-app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
+# serve static folder from absolute path
+app = Flask(__name__, static_folder=os.path.join(DIST_DIR, 'assets'), template_folder=DIST_DIR)
+
+# Enable CORS
+CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
+
+# Serve PDF/Image assets (backend assets)
+@app.route('/backend_assets/<path:filename>')
+def serve_backend_assets(filename):
+    return send_from_directory(ASSETS_DIR, filename)
+
+# Serve React App
+@app.route("/")
+def serve_react():
+    return send_from_directory(app.template_folder, 'index.html')
+
+# Catch-all for React Router
+@app.route('/<path:path>')
+def catch_all(path):
+    if path.startswith('api') or path.startswith('backend_assets'):
+        return abort(404)
+    if os.path.exists(os.path.join(app.template_folder, path)):
+        return send_from_directory(app.template_folder, path)
+    return send_from_directory(app.template_folder, 'index.html')
 
 def get_db():
     conn = sqlite3.connect(DB_FILE)
@@ -51,9 +62,6 @@ def init_db():
         timestamp TEXT,
         FOREIGN KEY(user_id) REFERENCES users(id)
     )''')
-    # Update page_tags to include note: simplified, just drop/recreate or alter if exists?
-    # For MVP dev: just create if not exists, but we added a column. 
-    # Let's try `ALTER TABLE` in a try block or just check columns.
     c.execute('''CREATE TABLE IF NOT EXISTS page_tags (
         page_id TEXT,
         topic TEXT,
@@ -63,7 +71,7 @@ def init_db():
     try:
         c.execute("ALTER TABLE page_tags ADD COLUMN note TEXT")
     except sqlite3.OperationalError:
-        pass # Already exists
+        pass 
         
     c.execute('''CREATE TABLE IF NOT EXISTS grades (
         attempt_id TEXT PRIMARY KEY,
@@ -76,6 +84,7 @@ def init_db():
     conn.commit()
     conn.close()
 
+# Initialize DB on import (like original main.py)
 init_db()
 
 def load_metadata():
@@ -84,17 +93,14 @@ def load_metadata():
     with open(METADATA_FILE, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-@app.get("/")
-def read_root():
-    return {"message": "GCSE Quiz API is running"}
 
-@app.get("/topics")
+@app.route("/topics")
 def get_topics():
-    return TOPICS
+    return jsonify(TOPICS)
 
-@app.get("/quizzes")
-def get_quizzes(topic: str = None):
-    """List all available quizzes."""
+@app.route("/quizzes")
+def get_quizzes():
+    topic = request.args.get('topic')
     data = load_metadata()
     quizzes = []
     
@@ -106,6 +112,7 @@ def get_quizzes(topic: str = None):
         c.execute("SELECT page_id FROM page_tags WHERE topic = ?", (topic,))
         rows = c.fetchall()
         tagged_pages = {row['page_id'] for row in rows}
+        conn.close()
 
     for quiz_id, content in data.items():
         info = content["info"]
@@ -113,60 +120,53 @@ def get_quizzes(topic: str = None):
             "id": quiz_id,
             "info": info
         })
-    return quizzes
+    return jsonify(quizzes)
 
-@app.get("/quizzes/{quiz_id}")
-def get_quiz_details(quiz_id: str, topic: str = None):
-    """Get details for a specific quiz (pages), optionally filtering pages by topic."""
+@app.route("/quizzes/<quiz_id>")
+def get_quiz_details(quiz_id):
+    topic = request.args.get('topic')
     data = load_metadata()
     if quiz_id not in data:
-        raise HTTPException(status_code=404, detail="Quiz not found")
+        return jsonify({"detail": "Quiz not found"}), 404
     
     quiz = data[quiz_id]
     
     if topic:
         conn = get_db()
         c = conn.cursor()
-        # Get pages for this topic
         c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic,))
         rows = c.fetchall()
-        # Map page_id -> note
+        conn.close()
+        
         tagged_map = {row['page_id']: row['note'] for row in rows}
         
         filtered_pages = []
         for page in quiz['pages']:
             p_id = f"{quiz_id}_page_{page['page_number']}"
             if p_id in tagged_map:
-                # Add the note to the page object for frontend display
                 p_copy = page.copy()
                 p_copy['tag_note'] = tagged_map[p_id]
                 filtered_pages.append(p_copy)
         
-        if filtered_pages:
-           return {**quiz, "pages": filtered_pages}
-        else:
-           return {**quiz, "pages": []}
+        return jsonify({**quiz, "pages": filtered_pages})
 
-    return quiz
+    return jsonify(quiz)
 
-@app.get("/topic_quiz/{topic_id}")
-def get_topic_quiz(topic_id: str, lang: str = 'en'):
-    """Aggregate all pages for a specific topic across all matching PDFs."""
-    data = load_metadata()
+@app.route("/topic_quiz/<topic_id>")
+def get_topic_quiz(topic_id):
+    lang = request.args.get('lang', 'en')
+    
     conn = get_db()
     c = conn.cursor()
-    
-    # 1. Get all pages tagged with this topic with notes
     c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic_id,))
     rows = c.fetchall()
+    conn.close()
     
-    # Map page_id -> note
     tagged_map = {row['page_id']: row['note'] for row in rows}
     
-    # 2. Iterate metadata to find matching pages and collate
+    data = load_metadata()
     collated_pages = []
     
-    # Sort quizzes by year descending to order questions
     sorted_quizzes = sorted(
         data.items(), 
         key=lambda item: str(item[1]['info']['year']), 
@@ -175,26 +175,22 @@ def get_topic_quiz(topic_id: str, lang: str = 'en'):
     
     for quiz_id, content in sorted_quizzes:
         info = content["info"]
-        
-        # Filter by language
         if info.get('language') != lang:
             continue
             
-        # Check pages in this quiz
         for page in content['pages']:
             p_id = f"{quiz_id}_page_{page['page_number']}"
             if p_id in tagged_map:
-                # Create a page object with context info
                 p_copy = page.copy()
                 p_copy['tag_note'] = tagged_map[p_id]
-                p_copy['context_label'] = f"{info['year']} {info['exam_board']}" # e.g. "2025 CCEA"
-                p_copy['original_pdf_id'] = quiz_id # CRITICAL: For submission logic
+                p_copy['context_label'] = f"{info['year']} {info['exam_board']}"
+                p_copy['original_pdf_id'] = quiz_id
                 collated_pages.append(p_copy)
                 
     if not collated_pages:
-        raise HTTPException(status_code=404, detail="No questions found for this topic/language.")
+        return jsonify({"detail": "No questions found for this topic/language."}), 404
         
-    return {
+    return jsonify({
         "id": f"collated_{topic_id}_{lang}",
         "info": {
             "id": f"collated_{topic_id}_{lang}",
@@ -204,42 +200,62 @@ def get_topic_quiz(topic_id: str, lang: str = 'en'):
             "topic": topic_id
         },
         "pages": collated_pages
-    }
+    })
 
-@app.get("/tags/{quiz_id}")
-def get_quiz_tags(quiz_id: str):
-    """Get all tags for a specific quiz."""
+@app.route("/tags/<quiz_id>")
+def get_quiz_tags(quiz_id):
     conn = get_db()
     c = conn.cursor()
     c.execute("SELECT page_id, topic, note FROM page_tags WHERE page_id LIKE ?", (f"{quiz_id}%",))
     rows = c.fetchall()
-    return [{"page_id": row['page_id'], "topic": row['topic'], "note": row['note']} for row in rows]
+    conn.close()
+    return jsonify([{"page_id": row['page_id'], "topic": row['topic'], "note": row['note']} for row in rows])
 
-@app.post("/tags")
-def add_tag(tag: PageTag):
+@app.route("/tags", methods=['POST'])
+def add_tag():
+    data = request.json
+    try:
+        tag = PageTag(**data)
+    except Exception as e:
+        return jsonify({"detail": str(e)}), 422
+
     conn = get_db()
     c = conn.cursor()
-    # Replace (Upsert) to handle note updates
     c.execute("INSERT OR REPLACE INTO page_tags (page_id, topic, note) VALUES (?, ?, ?)", (tag.page_id, tag.topic, tag.note))
     conn.commit()
-    return {"status": "success", "page_id": tag.page_id, "topic": tag.topic, "note": tag.note}
+    conn.close()
+    return jsonify({"status": "success", "page_id": tag.page_id, "topic": tag.topic, "note": tag.note})
 
-@app.delete("/tags")
-def remove_tag(tag: PageTag):
-     conn = get_db()
-     c = conn.cursor()
-     c.execute("DELETE FROM page_tags WHERE page_id = ? AND topic = ?", (tag.page_id, tag.topic))
-     conn.commit()
-     return {"status": "deleted"}
+@app.route("/tags", methods=['DELETE'])
+def remove_tag():
+    data = request.json
+    try:
+        tag = PageTag(**data) # Using PageTag model validates basic structure
+    except Exception as e:
+        # For DELETE usually just passing keys is enough, but robust validation is fine
+        pass 
+        
+    conn = get_db()
+    c = conn.cursor()
+    # Pydantic model might not be populated fully if partial input, but assuming exact body match
+    c.execute("DELETE FROM page_tags WHERE page_id = ? AND topic = ?", (data.get('page_id'), data.get('topic')))
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "deleted"})
 
-# --- Auth ---
-
-@app.post("/login")
-def login(user_data: UserLogin):
+@app.route("/login", methods=['POST'])
+def login():
+    data = request.json
+    print(f"DEBUG LOGIN: Received data: {data}") # DEBUG LOG
+    try:
+        user_data = UserLogin(**data)
+    except Exception as e:
+        print(f"DEBUG LOGIN: Validation Error: {e}") # DEBUG LOG
+        return jsonify({"detail": str(e)}), 422
+        
     conn = get_db()
     c = conn.cursor()
     
-    # TEACHER AUTH BACKDOOR
     if user_data.email.lower().endswith("@teacher.com") or user_data.pin == "9999":
          pass
 
@@ -250,32 +266,40 @@ def login(user_data: UserLogin):
     
     if row:
         if row['pin'] == user_data.pin:
-             return {
+             conn.close()
+             return jsonify({
                  "id": row['id'], 
                  "email": row['email'], 
                  "pin": row['pin'], 
                  "created_at": row['created_at'],
                  "role": "teacher" if is_teacher else "student"
-             }
+             })
         else:
-            raise HTTPException(status_code=401, detail="Invalid PIN")
+            conn.close()
+            return jsonify({"detail": "Invalid PIN"}), 401
     else:
-        # Create new user
         user_id = str(uuid.uuid4())
         created_at = datetime.now().isoformat()
         c.execute("INSERT INTO users (id, email, pin, created_at) VALUES (?, ?, ?, ?)",
                   (user_id, user_data.email, user_data.pin, created_at))
         conn.commit()
-        return {
+        conn.close()
+        return jsonify({
              "id": user_id, 
              "email": user_data.email, 
              "pin": user_data.pin, 
              "created_at": created_at,
              "role": "teacher" if is_teacher else "student"
-        }
+        })
 
-@app.post("/submit_attempt")
-def submit_attempt(submission: AttemptSubmission):
+@app.route("/submit_attempt", methods=['POST'])
+def submit_attempt():
+    data = request.json
+    try:
+        submission = AttemptSubmission(**data)
+    except Exception as e:
+        return jsonify({"detail": str(e)}), 422
+
     conn = get_db()
     c = conn.cursor()
     
@@ -286,25 +310,69 @@ def submit_attempt(submission: AttemptSubmission):
     c.execute("INSERT INTO attempts (id, user_id, quiz_id, answers_json, timestamp) VALUES (?, ?, ?, ?, ?)",
               (attempt_id, submission.user_id, submission.quiz_id, answers_json, timestamp))
     conn.commit()
+
+    # --- AI GRADING & FEEDBACK START ---
+    try:
+        # 1. Get User Email
+        c.execute("SELECT email FROM users WHERE id = ?", (submission.user_id,))
+        user_row = c.fetchone()
+        
+        if user_row:
+            user_email = user_row['email']
+            
+            # 2. Call AI Agent
+            from grading_agent import agent_grade_attempt
+            ai_result = agent_grade_attempt(answers_json, submission.quiz_id, ASSETS_DIR)
+            
+            # 3. Save Grade
+            # Assume max score is 5 per question for now
+            total_possible = len(submission.answers) * 5
+            
+            c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
+                      (attempt_id, ai_result['score'], ai_result['feedback'], "AI_AGENT"))
+            conn.commit()
+            
+            # 4. Send Email
+            from email_service import send_feedback_email
+            send_feedback_email(
+                recipient_email=user_email,
+                grade=ai_result['grade'],
+                score=ai_result['score'],
+                total_questions=len(submission.answers),
+                feedback_summary=ai_result['feedback']
+            )
+            print(f"AI Grading Complete for {attempt_id}: {ai_result['grade']}")
+            
+    except Exception as e:
+        print(f"AI Grading Failed: {e}")
+        # Don't fail the submission if AI fails
+        pass
+    # --- AI GRADING & FEEDBACK END ---
     
-    return {"status": "success", "attempt_id": attempt_id}
+    conn.close()
+    
+    return jsonify({"status": "success", "attempt_id": attempt_id})
 
-# --- Grading ---
+@app.route("/grade_attempt", methods=['POST'])
+def grade_attempt():
+    data = request.json
+    try:
+        grade = Grade(**data)
+    except Exception as e:
+        return jsonify({"detail": str(e)}), 422
 
-@app.post("/grade_attempt")
-def grade_attempt(grade: Grade):
     conn = get_db()
     c = conn.cursor()
     c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
               (grade.attempt_id, grade.score, grade.feedback, grade.teacher_id))
     conn.commit()
-    return {"status": "graded"}
+    conn.close()
+    return jsonify({"status": "graded"})
 
-@app.get("/history/{user_id}")
-def get_history(user_id: str):
+@app.route("/history/<user_id>")
+def get_history(user_id):
     conn = get_db()
     c = conn.cursor()
-    # Left join grades to see score
     c.execute("""
         SELECT a.*, g.score, g.feedback 
         FROM attempts a 
@@ -323,22 +391,19 @@ def get_history(user_id: str):
             "answers_count": len(json.loads(row['answers_json'])),
             "score": row['score'],
             "feedback": row['feedback'],
-            "answers": json.loads(row['answers_json']) # Return full answers for detailed view if needed
+            "answers": json.loads(row['answers_json'])
         })
-    return history
+    conn.close()
+    return jsonify(history)
 
-# --- Teacher Endpoints ---
-
-@app.get("/students")
+@app.route("/students")
 def get_students():
     conn = get_db()
     c = conn.cursor()
     c.execute("SELECT id, email, created_at FROM users")
     rows = c.fetchall()
-    return [{"id": r['id'], "email": r['email'], "created_at": r['created_at']} for r in rows]
-
-# We can reuse get_history/{user_id} for teacher viewing student history
+    conn.close()
+    return jsonify([{"id": r['id'], "email": r['email'], "created_at": r['created_at']} for r in rows])
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    app.run(debug=True, port=8000)
