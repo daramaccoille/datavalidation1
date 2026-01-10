@@ -21,7 +21,12 @@ app = Flask(__name__, static_folder=os.path.join(DIST_DIR, 'assets'), template_f
 # Enable CORS
 CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
 
-# Serve PDF/Image assets (backend assets)
+# Serve PDF/Image assets matching metadata.json paths (e.g. assets/images/...)
+@app.route('/assets/images/<path:filename>')
+def serve_images(filename):
+    return send_from_directory(os.path.join(ASSETS_DIR, "images"), filename)
+
+# Keep backend_assets for compatibility if needed, or other assets
 @app.route('/backend_assets/<path:filename>')
 def serve_backend_assets(filename):
     return send_from_directory(ASSETS_DIR, filename)
