@@ -26,7 +26,7 @@ assets/pdf_downloads/
 # Let's ignore those directories but keep metadata.json?
 # metadata.json is in assets/metadata.json.
 # Let's exclude the bulk images to keep repo light.
-assets/images/20*
+# assets/images/20*
 assets/pdf_downloads/
 
 # Keep public/cf.png
