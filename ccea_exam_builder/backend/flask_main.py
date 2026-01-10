@@ -8,7 +8,8 @@ from datetime import datetime
 from functools import wraps
 from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag, Grade
 
-app = Flask(__name__)
+# serve static folder from frontend/dist
+app = Flask(__name__, static_folder='../frontend/dist/assets', template_folder='../frontend/dist')
 
 # Enable CORS
 CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
@@ -18,10 +19,24 @@ ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 METADATA_FILE = os.path.join(ASSETS_DIR, "metadata.json")
 DB_FILE = os.path.join(BASE_DIR, "quiz_app.db")
 
-# Serve static assets
-@app.route('/assets/<path:filename>')
-def serve_assets(filename):
+# Serve PDF/Image assets (backend assets)
+@app.route('/backend_assets/<path:filename>')
+def serve_backend_assets(filename):
     return send_from_directory(ASSETS_DIR, filename)
+
+# Serve React App
+@app.route("/")
+def serve_react():
+    return send_from_directory(app.template_folder, 'index.html')
+
+# Catch-all for React Router
+@app.route('/<path:path>')
+def catch_all(path):
+    if path.startswith('api') or path.startswith('backend_assets'):
+        return abort(404)
+    if os.path.exists(os.path.join(app.template_folder, path)):
+        return send_from_directory(app.template_folder, path)
+    return send_from_directory(app.template_folder, 'index.html')
 
 def get_db():
     conn = sqlite3.connect(DB_FILE)
@@ -76,9 +91,6 @@ def load_metadata():
     with open(METADATA_FILE, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-@app.route("/")
-def read_root():
-    return jsonify({"message": "GCSE Quiz API is running (Flask)"})
 
 @app.route("/topics")
 def get_topics():
