@@ -120,6 +120,15 @@ def init_db():
             feedback TEXT,
             teacher_id VARCHAR(255),
             FOREIGN KEY(attempt_id) REFERENCES attempts(id)
+        )''',
+        '''CREATE TABLE IF NOT EXISTS question_rubrics (
+            page_id VARCHAR(255) PRIMARY KEY,
+            quiz_id VARCHAR(255),
+            question_identifiers TEXT, -- JSON list e.g. ["1a", "1b"]
+            max_marks INTEGER,
+            model_answers LONGTEXT, -- JSON structure with sub-question details
+            marking_guidance TEXT,
+            created_at VARCHAR(100)
         )'''
     ]
 
