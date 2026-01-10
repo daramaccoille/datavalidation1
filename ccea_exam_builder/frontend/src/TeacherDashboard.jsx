@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:8000';
+const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '';
 
 function TeacherDashboard({ user, onLogout }) {
     const [tab, setTab] = useState('students'); // 'students', 'tagging', 'grading'

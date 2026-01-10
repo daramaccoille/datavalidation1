@@ -6,7 +6,7 @@ import Login from './Login'
 import Topics from './Topics'
 import TeacherDashboard from './TeacherDashboard'
 
-const API_BASE = 'http://localhost:8000';
+const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '';
 
 function App() {
   const [user, setUser] = useState(null);

@@ -2,12 +2,14 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
+const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '';
+
 function Topics({ onSelectTopic }) {
     const [topics, setTopics] = useState([]);
     const [lang, setLang] = useState('en'); // 'en' or 'ga'
 
     useEffect(() => {
-        axios.get('http://localhost:8000/topics')
+        axios.get(`${API_BASE}/topics`)
             .then(res => setTopics(res.data))
             .catch(err => console.error(err));
     }, []);
