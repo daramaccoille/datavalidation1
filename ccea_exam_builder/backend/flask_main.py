@@ -310,6 +310,45 @@ def submit_attempt():
     c.execute("INSERT INTO attempts (id, user_id, quiz_id, answers_json, timestamp) VALUES (?, ?, ?, ?, ?)",
               (attempt_id, submission.user_id, submission.quiz_id, answers_json, timestamp))
     conn.commit()
+
+    # --- AI GRADING & FEEDBACK START ---
+    try:
+        # 1. Get User Email
+        c.execute("SELECT email FROM users WHERE id = ?", (submission.user_id,))
+        user_row = c.fetchone()
+        
+        if user_row:
+            user_email = user_row['email']
+            
+            # 2. Call AI Agent
+            from grading_agent import agent_grade_attempt
+            ai_result = agent_grade_attempt(answers_json)
+            
+            # 3. Save Grade
+            # Assume max score is 5 per question for now
+            total_possible = len(submission.answers) * 5
+            
+            c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
+                      (attempt_id, ai_result['score'], ai_result['feedback'], "AI_AGENT"))
+            conn.commit()
+            
+            # 4. Send Email
+            from email_service import send_feedback_email
+            send_feedback_email(
+                recipient_email=user_email,
+                grade=ai_result['grade'],
+                score=ai_result['score'],
+                total_questions=len(submission.answers),
+                feedback_summary=ai_result['feedback']
+            )
+            print(f"AI Grading Complete for {attempt_id}: {ai_result['grade']}")
+            
+    except Exception as e:
+        print(f"AI Grading Failed: {e}")
+        # Don't fail the submission if AI fails
+        pass
+    # --- AI GRADING & FEEDBACK END ---
+    
     conn.close()
     
     return jsonify({"status": "success", "attempt_id": attempt_id})
