@@ -3,10 +3,12 @@ from flask_cors import CORS
 import json
 import os
 import sqlite3
+import mysql.connector
 import uuid
 from datetime import datetime
 from functools import wraps
 from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag, Grade
+from config import USE_MYSQL, MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DB
 
 # Calculate absolute paths to avoid CWD issues on hosting platforms
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,57 +41,110 @@ def serve_react():
 # Catch-all for React Router
 @app.route('/<path:path>')
 def catch_all(path):
-    if path.startswith('api') or path.startswith('backend_assets'):
+    if path.startswith('api') or path.startswith('backend_assets') or path.startswith('assets'):
         return abort(404)
     if os.path.exists(os.path.join(app.template_folder, path)):
         return send_from_directory(app.template_folder, path)
     return send_from_directory(app.template_folder, 'index.html')
 
 def get_db():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if USE_MYSQL:
+        # Note: mysql-connector connection isn't a context manager for cursor like sqlite in older versions
+        conn = mysql.connector.connect(
+            host=MYSQL_HOST,
+            user=MYSQL_USER,
+            password=MYSQL_PASSWORD,
+            database=MYSQL_DB
+        )
+        return conn
+    else:
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+def execute_query(query, args=(), fetchone=False, fetchall=False, commit=False):
+    conn = get_db()
+    
+    if USE_MYSQL:
+        cursor = conn.cursor(dictionary=True)
+        # Replace ? with %s for MySQL
+        query = query.replace('?', '%s')
+    else:
+        cursor = conn.cursor()
+    
+    try:
+        cursor.execute(query, args)
+        
+        if commit:
+            conn.commit()
+            
+        if fetchone:
+            return cursor.fetchone()
+        if fetchall:
+            return cursor.fetchall()
+            
+    finally:
+        cursor.close()
+        conn.close()
+    return None
 
 def init_db():
-    conn = get_db()
-    c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS users (
-        id TEXT PRIMARY KEY,
-        email TEXT,
-        pin TEXT,
-        created_at TEXT
-    )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS attempts (
-        id TEXT PRIMARY KEY,
-        user_id TEXT,
-        quiz_id TEXT,
-        answers_json TEXT,
-        timestamp TEXT,
-        FOREIGN KEY(user_id) REFERENCES users(id)
-    )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS page_tags (
-        page_id TEXT,
-        topic TEXT,
-        note TEXT,
-        PRIMARY KEY (page_id, topic)
-    )''')
-    try:
-        c.execute("ALTER TABLE page_tags ADD COLUMN note TEXT")
-    except sqlite3.OperationalError:
-        pass 
-        
-    c.execute('''CREATE TABLE IF NOT EXISTS grades (
-        attempt_id TEXT PRIMARY KEY,
-        score INTEGER,
-        feedback TEXT,
-        teacher_id TEXT,
-        FOREIGN KEY(attempt_id) REFERENCES attempts(id)
-    )''')
+    # Only run init logic for SQLite usually, or if tables missing.
+    # For MySQL, we expect migration script to run, but we can have IF NOT EXISTS here too.
+    # Note: SQLite types (TEXT) vs MySQL (VARCHAR/TEXT). Using generic SQL where possible.
     
+    queries = [
+        '''CREATE TABLE IF NOT EXISTS users (
+            id VARCHAR(255) PRIMARY KEY,
+            email VARCHAR(255),
+            pin VARCHAR(10),
+            created_at VARCHAR(100)
+        )''',
+        '''CREATE TABLE IF NOT EXISTS attempts (
+            id VARCHAR(255) PRIMARY KEY,
+            user_id VARCHAR(255),
+            quiz_id VARCHAR(255),
+            answers_json LONGTEXT,
+            timestamp VARCHAR(100),
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        )''',
+        '''CREATE TABLE IF NOT EXISTS page_tags (
+            page_id VARCHAR(255),
+            topic VARCHAR(255),
+            note TEXT,
+            PRIMARY KEY (page_id, topic)
+        )''',
+        '''CREATE TABLE IF NOT EXISTS grades (
+            attempt_id VARCHAR(255) PRIMARY KEY,
+            score INTEGER,
+            feedback TEXT,
+            teacher_id VARCHAR(255),
+            FOREIGN KEY(attempt_id) REFERENCES attempts(id)
+        )'''
+    ]
+
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    for q in queries:
+        try:
+            cursor.execute(q)
+        except Exception as e:
+            # Table might exist or syntax diff
+            pass
+            
+    if not USE_MYSQL:
+        # SQLite specific migration hack from before
+        try:
+            cursor.execute("ALTER TABLE page_tags ADD COLUMN note TEXT")
+        except:
+            pass
+    
+    # Needs commit for tables to persist? MySQL auto-commits DDL usually but good practice
     conn.commit()
     conn.close()
 
-# Initialize DB on import (like original main.py)
+# Initialize DB on import
 init_db()
 
 def load_metadata():
@@ -112,12 +167,8 @@ def get_quizzes():
     # Pre-fetch tags if topic is specified
     tagged_pages = set()
     if topic:
-        conn = get_db()
-        c = conn.cursor()
-        c.execute("SELECT page_id FROM page_tags WHERE topic = ?", (topic,))
-        rows = c.fetchall()
-        tagged_pages = {row['page_id'] for row in rows}
-        conn.close()
+        rows = execute_query("SELECT page_id FROM page_tags WHERE topic = ?", (topic,), fetchall=True)
+        tagged_pages = {row['page_id'] for row in rows} if rows else set()
 
     for quiz_id, content in data.items():
         info = content["info"]
@@ -137,13 +188,9 @@ def get_quiz_details(quiz_id):
     quiz = data[quiz_id]
     
     if topic:
-        conn = get_db()
-        c = conn.cursor()
-        c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic,))
-        rows = c.fetchall()
-        conn.close()
+        rows = execute_query("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic,), fetchall=True)
         
-        tagged_map = {row['page_id']: row['note'] for row in rows}
+        tagged_map = {row['page_id']: row['note'] for row in rows} if rows else {}
         
         filtered_pages = []
         for page in quiz['pages']:
@@ -161,13 +208,9 @@ def get_quiz_details(quiz_id):
 def get_topic_quiz(topic_id):
     lang = request.args.get('lang', 'en')
     
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic_id,))
-    rows = c.fetchall()
-    conn.close()
+    rows = execute_query("SELECT page_id, note FROM page_tags WHERE topic = ?", (topic_id,), fetchall=True)
     
-    tagged_map = {row['page_id']: row['note'] for row in rows}
+    tagged_map = {row['page_id']: row['note'] for row in rows} if rows else {}
     
     data = load_metadata()
     collated_pages = []
@@ -209,12 +252,9 @@ def get_topic_quiz(topic_id):
 
 @app.route("/tags/<quiz_id>")
 def get_quiz_tags(quiz_id):
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("SELECT page_id, topic, note FROM page_tags WHERE page_id LIKE ?", (f"{quiz_id}%",))
-    rows = c.fetchall()
-    conn.close()
-    return jsonify([{"page_id": row['page_id'], "topic": row['topic'], "note": row['note']} for row in rows])
+    # LIKE syntax is standard
+    rows = execute_query("SELECT page_id, topic, note FROM page_tags WHERE page_id LIKE ?", (f"{quiz_id}%",), fetchall=True)
+    return jsonify([{"page_id": row['page_id'], "topic": row['topic'], "note": row['note']} for row in rows] if rows else [])
 
 @app.route("/tags", methods=['POST'])
 def add_tag():
@@ -224,54 +264,36 @@ def add_tag():
     except Exception as e:
         return jsonify({"detail": str(e)}), 422
 
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("INSERT OR REPLACE INTO page_tags (page_id, topic, note) VALUES (?, ?, ?)", (tag.page_id, tag.topic, tag.note))
-    conn.commit()
-    conn.close()
+    # REPLACE INTO works directly in MySQL. In SQLite it's alias for INSERT OR REPLACE.
+    # We rely on execute_query replacing ? with %s for MySQL
+    execute_query("REPLACE INTO page_tags (page_id, topic, note) VALUES (?, ?, ?)", (tag.page_id, tag.topic, tag.note), commit=True)
     return jsonify({"status": "success", "page_id": tag.page_id, "topic": tag.topic, "note": tag.note})
 
 @app.route("/tags", methods=['DELETE'])
 def remove_tag():
     data = request.json
-    try:
-        tag = PageTag(**data) # Using PageTag model validates basic structure
-    except Exception as e:
-        # For DELETE usually just passing keys is enough, but robust validation is fine
-        pass 
-        
-    conn = get_db()
-    c = conn.cursor()
-    # Pydantic model might not be populated fully if partial input, but assuming exact body match
-    c.execute("DELETE FROM page_tags WHERE page_id = ? AND topic = ?", (data.get('page_id'), data.get('topic')))
-    conn.commit()
-    conn.close()
+    execute_query("DELETE FROM page_tags WHERE page_id = ? AND topic = ?", (data.get('page_id'), data.get('topic')), commit=True)
     return jsonify({"status": "deleted"})
 
 @app.route("/login", methods=['POST'])
 def login():
     data = request.json
-    print(f"DEBUG LOGIN: Received data: {data}") # DEBUG LOG
+    print(f"DEBUG LOGIN: Received data: {data}")
     try:
         user_data = UserLogin(**data)
     except Exception as e:
-        print(f"DEBUG LOGIN: Validation Error: {e}") # DEBUG LOG
+        print(f"DEBUG LOGIN: Validation Error: {e}")
         return jsonify({"detail": str(e)}), 422
         
-    conn = get_db()
-    c = conn.cursor()
-    
     if user_data.email.lower().endswith("@teacher.com") or user_data.pin == "9999":
          pass
 
-    c.execute("SELECT * FROM users WHERE email = ?", (user_data.email,))
-    row = c.fetchone()
+    row = execute_query("SELECT * FROM users WHERE email = ?", (user_data.email,), fetchone=True)
     
     is_teacher = (user_data.pin == "9999")
     
     if row:
         if row['pin'] == user_data.pin:
-             conn.close()
              return jsonify({
                  "id": row['id'], 
                  "email": row['email'], 
@@ -280,15 +302,12 @@ def login():
                  "role": "teacher" if is_teacher else "student"
              })
         else:
-            conn.close()
             return jsonify({"detail": "Invalid PIN"}), 401
     else:
         user_id = str(uuid.uuid4())
         created_at = datetime.now().isoformat()
-        c.execute("INSERT INTO users (id, email, pin, created_at) VALUES (?, ?, ?, ?)",
-                  (user_id, user_data.email, user_data.pin, created_at))
-        conn.commit()
-        conn.close()
+        execute_query("INSERT INTO users (id, email, pin, created_at) VALUES (?, ?, ?, ?)",
+                  (user_id, user_data.email, user_data.pin, created_at), commit=True)
         return jsonify({
              "id": user_id, 
              "email": user_data.email, 
@@ -305,22 +324,17 @@ def submit_attempt():
     except Exception as e:
         return jsonify({"detail": str(e)}), 422
 
-    conn = get_db()
-    c = conn.cursor()
-    
     attempt_id = str(uuid.uuid4())
     timestamp = datetime.now().isoformat()
     answers_json = json.dumps([a.dict() for a in submission.answers])
     
-    c.execute("INSERT INTO attempts (id, user_id, quiz_id, answers_json, timestamp) VALUES (?, ?, ?, ?, ?)",
-              (attempt_id, submission.user_id, submission.quiz_id, answers_json, timestamp))
-    conn.commit()
+    execute_query("INSERT INTO attempts (id, user_id, quiz_id, answers_json, timestamp) VALUES (?, ?, ?, ?, ?)",
+              (attempt_id, submission.user_id, submission.quiz_id, answers_json, timestamp), commit=True)
 
     # --- AI GRADING & FEEDBACK START ---
     try:
         # 1. Get User Email
-        c.execute("SELECT email FROM users WHERE id = ?", (submission.user_id,))
-        user_row = c.fetchone()
+        user_row = execute_query("SELECT email FROM users WHERE id = ?", (submission.user_id,), fetchone=True)
         
         if user_row:
             user_email = user_row['email']
@@ -333,9 +347,8 @@ def submit_attempt():
             # Assume max score is 5 per question for now
             total_possible = len(submission.answers) * 5
             
-            c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
-                      (attempt_id, ai_result['score'], ai_result['feedback'], "AI_AGENT"))
-            conn.commit()
+            execute_query("REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
+                      (attempt_id, ai_result['score'], ai_result['feedback'], "AI_AGENT"), commit=True)
             
             # 4. Send Email
             from email_service import send_feedback_email
@@ -354,8 +367,6 @@ def submit_attempt():
         pass
     # --- AI GRADING & FEEDBACK END ---
     
-    conn.close()
-    
     return jsonify({"status": "success", "attempt_id": attempt_id})
 
 @app.route("/grade_attempt", methods=['POST'])
@@ -366,49 +377,38 @@ def grade_attempt():
     except Exception as e:
         return jsonify({"detail": str(e)}), 422
 
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("INSERT OR REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
-              (grade.attempt_id, grade.score, grade.feedback, grade.teacher_id))
-    conn.commit()
-    conn.close()
+    execute_query("REPLACE INTO grades (attempt_id, score, feedback, teacher_id) VALUES (?, ?, ?, ?)",
+              (grade.attempt_id, grade.score, grade.feedback, grade.teacher_id), commit=True)
     return jsonify({"status": "graded"})
 
 @app.route("/history/<user_id>")
 def get_history(user_id):
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("""
+    rows = execute_query("""
         SELECT a.*, g.score, g.feedback 
         FROM attempts a 
         LEFT JOIN grades g ON a.id = g.attempt_id
         WHERE a.user_id = ? 
         ORDER BY a.timestamp DESC
-    """, (user_id,))
-    rows = c.fetchall()
+    """, (user_id,), fetchall=True)
     
     history = []
-    for row in rows:
-        history.append({
-            "id": row['id'],
-            "quiz_id": row['quiz_id'],
-            "timestamp": row['timestamp'],
-            "answers_count": len(json.loads(row['answers_json'])),
-            "score": row['score'],
-            "feedback": row['feedback'],
-            "answers": json.loads(row['answers_json'])
-        })
-    conn.close()
+    if rows:
+        for row in rows:
+            history.append({
+                "id": row['id'],
+                "quiz_id": row['quiz_id'],
+                "timestamp": row['timestamp'],
+                "answers_count": len(json.loads(row['answers_json'])),
+                "score": row['score'],
+                "feedback": row['feedback'],
+                "answers": json.loads(row['answers_json'])
+            })
     return jsonify(history)
 
 @app.route("/students")
 def get_students():
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("SELECT id, email, created_at FROM users")
-    rows = c.fetchall()
-    conn.close()
-    return jsonify([{"id": r['id'], "email": r['email'], "created_at": r['created_at']} for r in rows])
+    rows = execute_query("SELECT id, email, created_at FROM users", fetchall=True)
+    return jsonify([{"id": r['id'], "email": r['email'], "created_at": r['created_at']} for r in rows] if rows else [])
 
 if __name__ == "__main__":
     app.run(debug=True, port=8000)
