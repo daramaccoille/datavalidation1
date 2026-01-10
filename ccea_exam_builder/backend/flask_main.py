@@ -246,9 +246,11 @@ def remove_tag():
 @app.route("/login", methods=['POST'])
 def login():
     data = request.json
+    print(f"DEBUG LOGIN: Received data: {data}") # DEBUG LOG
     try:
         user_data = UserLogin(**data)
     except Exception as e:
+        print(f"DEBUG LOGIN: Validation Error: {e}") # DEBUG LOG
         return jsonify({"detail": str(e)}), 422
         
     conn = get_db()
