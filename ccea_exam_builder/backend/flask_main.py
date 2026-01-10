@@ -8,16 +8,18 @@ from datetime import datetime
 from functools import wraps
 from models import UserLogin, User, AttemptSubmission, Attempt, TOPICS, PageTag, Grade
 
-# serve static folder from frontend/dist
-app = Flask(__name__, static_folder='../frontend/dist/assets', template_folder='../frontend/dist')
-
-# Enable CORS
-CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
-
+# Calculate absolute paths to avoid CWD issues on hosting platforms
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 METADATA_FILE = os.path.join(ASSETS_DIR, "metadata.json")
 DB_FILE = os.path.join(BASE_DIR, "quiz_app.db")
+DIST_DIR = os.path.join(BASE_DIR, "frontend", "dist")
+
+# serve static folder from absolute path
+app = Flask(__name__, static_folder=os.path.join(DIST_DIR, 'assets'), template_folder=DIST_DIR)
+
+# Enable CORS
+CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
 
 # Serve PDF/Image assets (backend assets)
 @app.route('/backend_assets/<path:filename>')
