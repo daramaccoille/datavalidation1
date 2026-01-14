@@ -82,7 +82,7 @@ const CybersecurityQuiz = () => {
     }
   };
 
-  const questions: Question[] = [
+  const baseQuestions: Question[] = [
     // CYBER CRIMES - HACKING (5 questions)
     {
       id: 1,
@@ -91,10 +91,10 @@ const CybersecurityQuiz = () => {
         ga: "Cad é hacáil?"
       },
       options: {
-        en: ["Installing antivirus", "Unauthorized access to computer systems", "Creating websites", "Sending emails"],
-        ga: ["Frithvíreas a shuiteáil", "Rochtain neamhúdaraithe ar chórais ríomhaireachta", "Suímh ghréasáin a chruthú", "Ríomhphoist a sheoladh"]
+        en: ["Unauthorized access to computer systems", "Installing antivirus", "Creating websites", "Sending emails"],
+        ga: ["Rochtain neamhúdaraithe ar chórais ríomhaireachta", "Frithvíreas a shuiteáil", "Suímh ghréasáin a chruthú", "Ríomhphoist a sheoladh"]
       },
-      correct: 1,
+      correct: 0,
       category: "crimes"
     },
     {
@@ -104,10 +104,10 @@ const CybersecurityQuiz = () => {
         ga: "Cad é príomhsprioc na hacála?"
       },
       options: {
-        en: ["To help users", "To gain unauthorized access to systems or data", "To improve security", "To backup files"],
-        ga: ["Cabhrú le húsáideoirí", "Rochtain neamhúdaraithe a fháil ar chórais nó sonraí", "Slándáil a fheabhsú", "Comhaid a chúlchoipeáil"]
+        en: ["To help users", "To improve security", "To gain unauthorized access to systems or data", "To backup files"],
+        ga: ["Cabhrú le húsáideoirí", "Slándáil a fheabhsú", "Rochtain neamhúdaraithe a fháil ar chórais nó sonraí", "Comhaid a chúlchoipeáil"]
       },
-      correct: 1,
+      correct: 2,
       category: "crimes"
     },
     {
@@ -117,10 +117,10 @@ const CybersecurityQuiz = () => {
         ga: "Cén ceann is sampla de hacáil?"
       },
       options: {
-        en: ["Using your own password", "Breaking into someone's email account without permission", "Updating software", "Creating a strong password"],
-        ga: ["Do phasfhocal féin a úsáid", "Briseadh isteach i gcuntas ríomhphoist duine gan chead", "Bogearraí a nuashonrú", "Pasfhocal láidir a chruthú"]
+        en: ["Using your own password", "Updating software", "Creating a strong password", "Breaking into someone's email account without permission"],
+        ga: ["Do phasfhocal féin a úsáid", "Bogearraí a nuashonrú", "Pasfhocal láidir a chruthú", "Briseadh isteach i gcuntas ríomhphoist duine gan chead"]
       },
-      correct: 1,
+      correct: 3,
       category: "crimes"
     },
     {
@@ -130,10 +130,10 @@ const CybersecurityQuiz = () => {
         ga: "Conas is féidir le hacáil dochar a dhéanamh d'íospartaigh?"
       },
       options: {
-        en: ["By improving their security", "By stealing personal information or damaging systems", "By speeding up computers", "By organizing files"],
-        ga: ["Trí a slándáil a fheabhsú", "Trí fhaisnéis phearsanta a ghoid nó damáiste a dhéanamh do chórais", "Trí ríomhairí a luathú", "Trí chomhaid a eagrú"]
+        en: ["By improving their security", "By speeding up computers", "By stealing personal information or damaging systems", "By organizing files"],
+        ga: ["Trí a slándáil a fheabhsú", "Trí ríomhairí a luathú", "Trí fhaisnéis phearsanta a ghoid nó damáiste a dhéanamh do chórais", "Trí chomhaid a eagrú"]
       },
-      correct: 1,
+      correct: 2,
       category: "crimes"
     },
     {
@@ -143,10 +143,10 @@ const CybersecurityQuiz = () => {
         ga: "Cad a dhíríonn hacaer air go minic?"
       },
       options: {
-        en: ["Public websites only", "Passwords, personal data, and financial information", "Screen savers", "Desktop wallpapers"],
-        ga: ["Suímh phoiblí amháin", "Pasfhocail, sonraí pearsanta, agus faisnéis airgeadais", "Spárálaí scáileáin", "Cúlbhrait deisce"]
+        en: ["Passwords, personal data, and financial information", "Public websites only", "Screen savers", "Desktop wallpapers"],
+        ga: ["Pasfhocail, sonraí pearsanta, agus faisnéis airgeadais", "Suímh phoiblí amháin", "Spárálaí scáileáin", "Cúlbhrait deisce"]
       },
-      correct: 1,
+      correct: 0,
       category: "crimes"
     },
 
@@ -751,6 +751,25 @@ const CybersecurityQuiz = () => {
     }
   ];
 
+  const shuffleQuestions = (qs: Question[]) => {
+    return qs.map((q) => {
+      const indices = q.options.en.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return {
+        ...q,
+        options: {
+          en: indices.map((i) => q.options.en[i]),
+          ga: indices.map((i) => q.options.ga[i]),
+        },
+        correct: indices.indexOf(q.correct),
+      };
+    });
+  };
+
+  const [questions, setQuestions] = useState(() => shuffleQuestions(baseQuestions));
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
@@ -783,6 +802,7 @@ const CybersecurityQuiz = () => {
     setCorrectCount(0);
     setRevealed(new Set());
     setShowConcepts(true);
+    setQuestions(shuffleQuestions(baseQuestions));
   };
 
   const toggleReveal = (id: number) => {
