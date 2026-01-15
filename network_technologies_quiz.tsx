@@ -739,7 +739,7 @@ const NetworkTechnologiesQuiz = () => {
                   <div className="flex items-center gap-4">
                     <div className="flex-shrink-0">
                       <img
-                        src={language === 'en' ? '/src/images/bus_star_ring.png' : '/src/images/bus_star_ring_gaeilge.png'}
+                        src={language === 'en' ? '/images/bus_star_ring.png' : '/images/bus_star_ring_gaeilge.png'}
                         alt="Network Topologies"
                         className="w-48 h-auto rounded-lg"
                       />
@@ -767,7 +767,7 @@ const NetworkTechnologiesQuiz = () => {
                   <div className="flex items-center gap-4">
                     <div className="flex-shrink-0">
                       <img
-                        src={language === 'en' ? '/src/images/network_types_protocols.png' : '/src/images/network_types_protocols_gaeilge1.png'}
+                        src={language === 'en' ? '/images/network_types_protocols.png' : '/images/network_types_protocols_gaeilge1.png'}
                         alt="Network Types and Protocols"
                         className="w-48 h-auto rounded-lg"
                       />
@@ -795,7 +795,7 @@ const NetworkTechnologiesQuiz = () => {
                   <div className="flex items-center gap-4">
                     <div className="flex-shrink-0">
                       <img
-                        src={language === 'en' ? '/src/images/technologies.png' : '/src/images/technologies_gaeilge.png'}
+                        src={language === 'en' ? '/images/technologies.png' : '/images/technologies_gaeilge.png'}
                         alt="Network Technologies"
                         className="w-48 h-auto rounded-lg"
                       />
@@ -823,7 +823,7 @@ const NetworkTechnologiesQuiz = () => {
                   <div className="flex items-center gap-4">
                     <div className="flex-shrink-0">
                       <img
-                        src={language === 'en' ? '/src/images/hardware.png' : '/src/images/hardware_gaeilge.png'}
+                        src={language === 'en' ? '/images/hardware.png' : '/images/hardware_gaeilge.png'}
                         alt="Network Hardware"
                         className="w-48 h-auto rounded-lg"
                       />
