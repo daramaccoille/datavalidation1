@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { BookOpen, Network, Shield } from 'lucide-react';
+import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare } from 'lucide-react';
 import DataValidationQuiz from '../data_validation_quiz.tsx';
 import NetworkTechnologiesQuiz from '../network_technologies_quiz.tsx';
 import CybersecurityQuiz from '../cybersecurity_quiz.tsx';
+import Unit4DevelopmentDesignQuiz from './unit4_development_design_quiz.tsx';
+import Unit4ComputationalThinkingQuiz from './unit4_computational_thinking_quiz.tsx';
+import Unit4DataRepresentationQuiz from './unit4_data_representation_quiz.tsx';
+import Unit4ProgrammingConstructsQuiz from './unit4_programming_constructs_quiz.tsx';
+import Unit4ErrorsQuiz from './unit4_errors_quiz.tsx';
+import Unit4TestingQuiz from './unit4_testing_quiz.tsx';
 
-type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity';
+type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing';
 
 interface QuizOption {
   id: QuizType;
@@ -47,6 +53,60 @@ const App = () => {
       descriptionGa: 'Tástáil do chuid eolais ar choireanna cibearshlándála agus bagairtí malware',
       icon: <Shield className="w-12 h-12" />,
       component: CybersecurityQuiz
+    },
+    {
+      id: 'unit4-development',
+      title: 'Unit 4: Development & Design',
+      titleGa: 'Aonad 4: Forbairt & Dearadh',
+      description: 'Agile vs Traditional models, Requirements, and UI Design',
+      descriptionGa: 'Múnlaí Agile vs Traidisiúnta, Riachtanais, agus Dearadh Chomhéadain',
+      icon: <Layout className="w-12 h-12" />,
+      component: Unit4DevelopmentDesignQuiz
+    },
+    {
+      id: 'unit4-computational',
+      title: 'Unit 4: Computational Thinking',
+      titleGa: 'Aonad 4: Smaointeoireacht Ríomhaireachtúil',
+      description: 'Decomposition, Abstraction, Patterns, and Algorithms',
+      descriptionGa: 'Dí-chomhdhéanamh, Astarraingt, Patrúin, agus Algartaim',
+      icon: <Cpu className="w-12 h-12" />,
+      component: Unit4ComputationalThinkingQuiz
+    },
+    {
+      id: 'unit4-data',
+      title: 'Unit 4: Data Representation',
+      titleGa: 'Aonad 4: Léiriú Sonraí',
+      description: 'Binary, Hexadecimal, ASCII, Unicode, and Validation',
+      descriptionGa: 'Dénártha, Heicsidheachúil, ASCII, Unicode, agus Bailíochtú',
+      icon: <Database className="w-12 h-12" />,
+      component: Unit4DataRepresentationQuiz
+    },
+    {
+      id: 'unit4-constructs',
+      title: 'Unit 4: Programming Constructs',
+      titleGa: 'Aonad 4: Struchtúir Ríomhchlárúcháin',
+      description: 'Sequence, Selection, Iteration, and OOP concepts',
+      descriptionGa: 'Seicheamh, Roghnú, Atriall, agus coincheapa OOP',
+      icon: <Code className="w-12 h-12" />,
+      component: Unit4ProgrammingConstructsQuiz
+    },
+    {
+      id: 'unit4-errors',
+      title: 'Unit 4: Errors',
+      titleGa: 'Aonad 4: Earráidí',
+      description: 'Taxonomy of errors: Syntax, Logic, and Execution',
+      descriptionGa: 'Tacsanomaíocht earráidí: Comhréir, Loighic, agus Forghníomhú',
+      icon: <AlertTriangle className="w-12 h-12" />,
+      component: Unit4ErrorsQuiz
+    },
+    {
+      id: 'unit4-testing',
+      title: 'Unit 4: Testing',
+      titleGa: 'Aonad 4: Tástáil',
+      description: 'Testing methods, levels, and data types',
+      descriptionGa: 'Modhanna tástála, leibhéil, agus cineálacha sonraí',
+      icon: <CheckSquare className="w-12 h-12" />,
+      component: Unit4TestingQuiz
     }
   ];
 

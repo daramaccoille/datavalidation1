@@ -114,3 +114,6 @@ temp/
 
 # Yarn Integrity file
 .yarn-integrity
+
+# PDFs for build
+*.pdf
