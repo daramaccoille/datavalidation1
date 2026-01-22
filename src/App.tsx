@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare, Table } from 'lucide-react';
+import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare, Table, Terminal } from 'lucide-react';
 import DataValidationQuiz from '../data_validation_quiz.tsx';
 import NetworkTechnologiesQuiz from '../network_technologies_quiz.tsx';
 import CybersecurityQuiz from '../cybersecurity_quiz.tsx';
@@ -10,8 +10,9 @@ import Unit4ProgrammingConstructsQuiz from './unit4_programming_constructs_quiz.
 import Unit4ErrorsQuiz from './unit4_errors_quiz.tsx';
 import Unit4TestingQuiz from './unit4_testing_quiz.tsx';
 import Unit4TruthTablesQuiz from './unit4_truth_tables_quiz.tsx';
+import Unit4AlgorithmTraceQuiz from './unit4_algorithm_trace_quiz.tsx';
 
-type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing' | 'unit4-truthtables';
+type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing' | 'unit4-truthtables' | 'unit4-algorithm';
 
 interface QuizOption {
   id: QuizType;
@@ -117,6 +118,15 @@ const App = () => {
       descriptionGa: 'Líon na táblaí fírinne le haghaidh geataí loighce (AND, OR, NOT)',
       icon: <Table className="w-12 h-12" />,
       component: Unit4TruthTablesQuiz
+    },
+    {
+      id: 'unit4-algorithm',
+      title: 'Unit 4: Algorithm Trace',
+      titleGa: 'Aonad 4: Rianú Algartam',
+      description: 'Execute and trace algorithms: FOR, DO...WHILE, IF...ELSE',
+      descriptionGa: 'Algartaim a fhorghníomhú agus a rianú: FOR, DO...WHILE, IF...ELSE',
+      icon: <Terminal className="w-12 h-12" />,
+      component: Unit4AlgorithmTraceQuiz
     }
   ];
 
