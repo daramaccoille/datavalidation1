@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare } from 'lucide-react';
+import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare, Table } from 'lucide-react';
 import DataValidationQuiz from '../data_validation_quiz.tsx';
 import NetworkTechnologiesQuiz from '../network_technologies_quiz.tsx';
 import CybersecurityQuiz from '../cybersecurity_quiz.tsx';
@@ -9,8 +9,9 @@ import Unit4DataRepresentationQuiz from './unit4_data_representation_quiz.tsx';
 import Unit4ProgrammingConstructsQuiz from './unit4_programming_constructs_quiz.tsx';
 import Unit4ErrorsQuiz from './unit4_errors_quiz.tsx';
 import Unit4TestingQuiz from './unit4_testing_quiz.tsx';
+import Unit4TruthTablesQuiz from './unit4_truth_tables_quiz.tsx';
 
-type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing';
+type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing' | 'unit4-truthtables';
 
 interface QuizOption {
   id: QuizType;
@@ -107,6 +108,15 @@ const App = () => {
       descriptionGa: 'Modhanna tástála, leibhéil, agus cineálacha sonraí',
       icon: <CheckSquare className="w-12 h-12" />,
       component: Unit4TestingQuiz
+    },
+    {
+      id: 'unit4-truthtables',
+      title: 'Unit 4: Truth Tables',
+      titleGa: 'Aonad 4: Táblaí Fírinne',
+      description: 'Complete the truth tables for logic gates (AND, OR, NOT)',
+      descriptionGa: 'Líon na táblaí fírinne le haghaidh geataí loighce (AND, OR, NOT)',
+      icon: <Table className="w-12 h-12" />,
+      component: Unit4TruthTablesQuiz
     }
   ];
 
