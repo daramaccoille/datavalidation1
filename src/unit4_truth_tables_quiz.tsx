@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle, XCircle, RotateCcw, Eye, ChevronDown, ChevronUp, Table } from 'lucide-react';
 
 type Language = 'en' | 'ga';
-type LogicType = 'AND' | 'OR' | 'NOT';
+type LogicType = 'AND' | 'OR' | 'NOT' | 'COMPLEX';
 
 interface TableRow {
     inputs: number[];
@@ -14,7 +14,7 @@ interface LogicChallenge {
     type: LogicType;
     title: Record<Language, string>;
     description: Record<Language, string>;
-    inputs: string[]; // Label for inputs e.g., ["A", "B"]
+    inputs: string[]; // Label for inputs e.g., ["A", "B", "C"]
     rows: TableRow[];
 }
 
@@ -30,9 +30,10 @@ type Translation = {
     incorrect: string;
     clickToToggle: string;
     conceptsT: {
+        not: string;
         and: string;
         or: string;
-        not: string;
+        complex: string;
     };
 };
 
@@ -48,7 +49,7 @@ const Unit4TruthTablesQuiz = () => {
     const translations: Record<Language, Translation> = {
         en: {
             title: "Unit 4: Truth Tables",
-            subtitle: "Complete the truth tables for NOT, AND, and OR gates",
+            subtitle: "Complete the truth tables for NOT, AND, OR, and combined gates",
             yourScore: "Your Score",
             resetQuiz: "Reset Quiz",
             submitAnswers: "Submit Answers",
@@ -58,14 +59,15 @@ const Unit4TruthTablesQuiz = () => {
             incorrect: "Incorrect",
             clickToToggle: "Click value to toggle (0/1)",
             conceptsT: {
-                not: "NOT Gate: Inverts the input. If Input is 1, Output is 0. If Input is 0, Output is 1.",
-                and: "AND Gate: True (1) only if BOTH inputs are True (1). Otherwise 0.",
-                or: "OR Gate: True (1) if AT LEAST ONE input is True (1). Only 0 if both are 0."
+                not: "NOT Gate: Inverts the input. If Input is 1, Output is 0.",
+                and: "AND Gate: True (1) only if BOTH inputs are True (1).",
+                or: "OR Gate: True (1) if AT LEAST ONE input is True (1).",
+                complex: "Combinations: Solve parentheses first! e.g., for (A AND B) OR C, solve A AND B, then OR with C."
             }
         },
         ga: {
             title: "Aonad 4: Táblaí Fírinne",
-            subtitle: "Líon na táblaí fírinne do gheataí NOT, AND, agus OR",
+            subtitle: "Líon na táblaí fírinne le haghaidh geataí NOT, AND, OR, agus geataí comhcheangailte",
             yourScore: "Do Scór",
             resetQuiz: "Athshocraigh an Tráth",
             submitAnswers: "Cuir Freagraí Isteach",
@@ -76,18 +78,20 @@ const Unit4TruthTablesQuiz = () => {
             clickToToggle: "Cliceáil chun athrú (0/1)",
             conceptsT: {
                 not: "Geata NOT: Inbhéartaíonn an t-ionchur. Má tá an t-iomchur 1, is é an t-aschur 0.",
-                and: "Geata AND: Fíor (1) ach amháin má tá an dá ionchur Fíor (1). Seachas sin 0.",
-                or: "Geata OR: Fíor (1) má tá ar a laghad ionchur amháin Fíor (1). 0 ach amháin má tá an dá cheann 0."
+                and: "Geata AND: Fíor (1) ach amháin má tá an dá ionchur Fíor (1).",
+                or: "Geata OR: Fíor (1) má tá ar a laghad ionchur amháin Fíor (1).",
+                complex: "Teaglaim: Réitigh lúibíní ar dtús! m.sh., le haghaidh (A AND B) OR C, réitigh A AND B, ansin OR le C."
             }
         }
     };
 
     const challenges: LogicChallenge[] = [
+        // Standard Gates
         {
             id: 1,
             type: 'NOT',
-            title: { en: "NOT Gate", ga: "Geata NOT" },
-            description: { en: "Inverts the input signal", ga: "Inbhéartaíonn an comhartha ionchuir" },
+            title: { en: "NOT A", ga: "NOT A" },
+            description: { en: "Output is NOT A", ga: "Is é an t-aschur NOT A" },
             inputs: ["A"],
             rows: [
                 { inputs: [0], output: 1 },
@@ -97,8 +101,8 @@ const Unit4TruthTablesQuiz = () => {
         {
             id: 2,
             type: 'AND',
-            title: { en: "AND Gate", ga: "Geata AND" },
-            description: { en: "Both inputs must be 1", ga: "Caithfidh an dá ionchur a bheith 1" },
+            title: { en: "A AND B", ga: "A AND B" },
+            description: { en: "Output is 1 only if A and B are 1", ga: "Is é 1 an t-aschur ach amháin má tá A agus B 1" },
             inputs: ["A", "B"],
             rows: [
                 { inputs: [0, 0], output: 0 },
@@ -110,14 +114,192 @@ const Unit4TruthTablesQuiz = () => {
         {
             id: 3,
             type: 'OR',
-            title: { en: "OR Gate", ga: "Geata OR" },
-            description: { en: "At least one input must be 1", ga: "Caithfidh ar a laghad ionchur amháin a bheith 1" },
+            title: { en: "A OR B", ga: "A OR B" },
+            description: { en: "Output is 1 if A or B is 1", ga: "Is é 1 an t-aschur má tá A nó B 1" },
             inputs: ["A", "B"],
             rows: [
                 { inputs: [0, 0], output: 0 },
                 { inputs: [0, 1], output: 1 },
                 { inputs: [1, 0], output: 1 },
                 { inputs: [1, 1], output: 1 }
+            ]
+        },
+
+        // Complex Combinations
+        {
+            id: 4,
+            type: 'COMPLEX',
+            title: { en: "NOT (A AND B) [NAND]", ga: "NOT (A AND B) [NAND]" },
+            description: { en: "Calculates NOT (A AND B)", ga: "Ríomhann sé NOT (A AND B)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 1 },
+                { inputs: [0, 1], output: 1 },
+                { inputs: [1, 0], output: 1 },
+                { inputs: [1, 1], output: 0 }
+            ]
+        },
+        {
+            id: 5,
+            type: 'COMPLEX',
+            title: { en: "NOT (A OR B) [NOR]", ga: "NOT (A OR B) [NOR]" },
+            description: { en: "Calculates NOT (A OR B)", ga: "Ríomhann sé NOT (A OR B)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 1 },
+                { inputs: [0, 1], output: 0 },
+                { inputs: [1, 0], output: 0 },
+                { inputs: [1, 1], output: 0 }
+            ]
+        },
+        {
+            id: 6,
+            type: 'COMPLEX',
+            title: { en: "A AND (NOT B)", ga: "A AND (NOT B)" },
+            description: { en: "Calculates A AND (NOT B)", ga: "Ríomhann sé A AND (NOT B)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 0 }, // 0 AND 1 = 0
+                { inputs: [0, 1], output: 0 }, // 0 AND 0 = 0
+                { inputs: [1, 0], output: 1 }, // 1 AND 1 = 1
+                { inputs: [1, 1], output: 0 }  // 1 AND 0 = 0
+            ]
+        },
+        {
+            id: 7,
+            type: 'COMPLEX',
+            title: { en: "(NOT A) OR B", ga: "(NOT A) OR B" },
+            description: { en: "Calculates (NOT A) OR B", ga: "Ríomhann sé (NOT A) OR B" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 1 }, // 1 OR 0 = 1
+                { inputs: [0, 1], output: 1 }, // 1 OR 1 = 1
+                { inputs: [1, 0], output: 0 }, // 0 OR 0 = 0
+                { inputs: [1, 1], output: 1 }  // 0 OR 1 = 1
+            ]
+        },
+        {
+            id: 8,
+            type: 'COMPLEX',
+            title: { en: "(A AND B) OR C", ga: "(A AND B) OR C" },
+            description: { en: "Calculates (A AND B) OR C", ga: "Ríomhann sé (A AND B) OR C" },
+            inputs: ["A", "B", "C"],
+            rows: [
+                { inputs: [0, 0, 0], output: 0 },
+                { inputs: [0, 0, 1], output: 1 },
+                { inputs: [0, 1, 0], output: 0 },
+                { inputs: [0, 1, 1], output: 1 },
+                { inputs: [1, 0, 0], output: 0 },
+                { inputs: [1, 0, 1], output: 1 },
+                { inputs: [1, 1, 0], output: 1 },
+                { inputs: [1, 1, 1], output: 1 }
+            ]
+        },
+        {
+            id: 9,
+            type: 'COMPLEX',
+            title: { en: "A OR (B AND C)", ga: "A OR (B AND C)" },
+            description: { en: "Calculates A OR (B AND C)", ga: "Ríomhann sé A OR (B AND C)" },
+            inputs: ["A", "B", "C"],
+            rows: [
+                { inputs: [0, 0, 0], output: 0 },
+                { inputs: [0, 0, 1], output: 0 },
+                { inputs: [0, 1, 0], output: 0 },
+                { inputs: [0, 1, 1], output: 1 }, // 0 OR (1 AND 1) = 1
+                { inputs: [1, 0, 0], output: 1 },
+                { inputs: [1, 0, 1], output: 1 },
+                { inputs: [1, 1, 0], output: 1 },
+                { inputs: [1, 1, 1], output: 1 }
+            ]
+        },
+        {
+            id: 10,
+            type: 'COMPLEX',
+            title: { en: "(A OR B) AND (NOT C)", ga: "(A OR B) AND (NOT C)" },
+            description: { en: "Calculates (A OR B) AND (NOT C)", ga: "Ríomhann sé (A OR B) AND (NOT C)" },
+            inputs: ["A", "B", "C"],
+            rows: [
+                { inputs: [0, 0, 0], output: 0 },
+                { inputs: [0, 0, 1], output: 0 },
+                { inputs: [0, 1, 0], output: 1 }, // (0 OR 1) AND 1 = 1
+                { inputs: [0, 1, 1], output: 0 },
+                { inputs: [1, 0, 0], output: 1 }, // (1 OR 0) AND 1 = 1
+                { inputs: [1, 0, 1], output: 0 },
+                { inputs: [1, 1, 0], output: 1 },
+                { inputs: [1, 1, 1], output: 0 }
+            ]
+        },
+        {
+            id: 11,
+            type: 'COMPLEX',
+            title: { en: "(A AND B) OR (NOT A)", ga: "(A AND B) OR (NOT A)" },
+            description: { en: "Calculates (A AND B) OR (NOT A)", ga: "Ríomhann sé (A AND B) OR (NOT A)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 1 },
+                { inputs: [0, 1], output: 1 },
+                { inputs: [1, 0], output: 0 },
+                { inputs: [1, 1], output: 1 } // (1 AND 1) OR 0 = 1
+            ]
+        },
+        {
+            id: 12,
+            type: 'COMPLEX',
+            title: { en: "A XOR B", ga: "A XOR B" },
+            description: { en: "Exclusive OR: (A AND NOT B) OR (NOT A AND B)", ga: "OR Eisiach: (A AND NOT B) OR (NOT A AND B)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 0 },
+                { inputs: [0, 1], output: 1 },
+                { inputs: [1, 0], output: 1 },
+                { inputs: [1, 1], output: 0 }
+            ]
+        },
+        {
+            id: 13,
+            type: 'COMPLEX',
+            title: { en: "NOT (A AND B AND C)", ga: "NOT (A AND B AND C)" },
+            description: { en: "NAND Logic on 3 inputs", ga: "Loighic NAND ar 3 ionchur" },
+            inputs: ["A", "B", "C"],
+            rows: [
+                { inputs: [0, 0, 0], output: 1 },
+                { inputs: [0, 0, 1], output: 1 },
+                { inputs: [0, 1, 0], output: 1 },
+                { inputs: [0, 1, 1], output: 1 },
+                { inputs: [1, 0, 0], output: 1 },
+                { inputs: [1, 0, 1], output: 1 },
+                { inputs: [1, 1, 0], output: 1 },
+                { inputs: [1, 1, 1], output: 0 } // Only 0 if ALL are 1
+            ]
+        },
+        {
+            id: 14,
+            type: 'COMPLEX',
+            title: { en: "(A XOR B) AND C", ga: "(A XOR B) AND C" },
+            description: { en: "Calculates (A XOR B) AND C", ga: "Ríomhann sé (A XOR B) AND C" },
+            inputs: ["A", "B", "C"],
+            rows: [
+                { inputs: [0, 0, 0], output: 0 },
+                { inputs: [0, 0, 1], output: 0 },
+                { inputs: [0, 1, 0], output: 0 }, // XOR is 1, but C is 0 -> 0
+                { inputs: [0, 1, 1], output: 1 }, // XOR is 1, C is 1 -> 1
+                { inputs: [1, 0, 0], output: 0 },
+                { inputs: [1, 0, 1], output: 1 }, // XOR is 1, C is 1 -> 1
+                { inputs: [1, 1, 0], output: 0 },
+                { inputs: [1, 1, 1], output: 0 }
+            ]
+        },
+        {
+            id: 15,
+            type: 'COMPLEX',
+            title: { en: "P=A OR B, R=NOT P", ga: "P=A OR B, R=NOT P" },
+            description: { en: "Effectively NOT (A OR B) (NOR)", ga: "Éifeachtach NOT (A OR B) (NOR)" },
+            inputs: ["A", "B"],
+            rows: [
+                { inputs: [0, 0], output: 1 },
+                { inputs: [0, 1], output: 0 },
+                { inputs: [1, 0], output: 0 },
+                { inputs: [1, 1], output: 0 }
             ]
         }
     ];
@@ -179,6 +361,7 @@ const Unit4TruthTablesQuiz = () => {
             case 'NOT': return 'border-orange-200 bg-orange-50';
             case 'AND': return 'border-blue-200 bg-blue-50';
             case 'OR': return 'border-green-200 bg-green-50';
+            case 'COMPLEX': return 'border-purple-200 bg-purple-50';
             default: return 'border-gray-200 bg-white';
         }
     };
@@ -213,7 +396,7 @@ const Unit4TruthTablesQuiz = () => {
                             </button>
 
                             {showConcepts && (
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 animate-fadeIn">
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 animate-fadeIn">
                                     <div className="bg-white p-3 rounded-lg shadow-sm border-l-4 border-orange-400">
                                         <div className="font-bold text-gray-700">NOT</div>
                                         <div className="text-sm text-gray-600">{t.conceptsT.not}</div>
@@ -225,6 +408,10 @@ const Unit4TruthTablesQuiz = () => {
                                     <div className="bg-white p-3 rounded-lg shadow-sm border-l-4 border-green-400">
                                         <div className="font-bold text-gray-700">OR</div>
                                         <div className="text-sm text-gray-600">{t.conceptsT.or}</div>
+                                    </div>
+                                    <div className="bg-white p-3 rounded-lg shadow-sm border-l-4 border-purple-400">
+                                        <div className="font-bold text-gray-700">Complex</div>
+                                        <div className="text-sm text-gray-600">{t.conceptsT.complex}</div>
                                     </div>
                                 </div>
                             )}
