@@ -84,12 +84,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cad é an luach Heicsidheachúil '1F' mar phatrún Dénártha 8-ngiotán?"
             },
             options: [
-                "0001 1111",
                 "1111 0001",
                 "0001 1010",
+                "0001 1111", // Correct
                 "1000 1111"
             ],
-            correct: 0,
+            correct: 2,
             explanation: {
                 en: "1 = 0001, F (15) = 1111. Combined: 0001 1111.",
                 ga: "1 = 0001, F (15) = 1111. Le chéile: 0001 1111."
@@ -104,12 +104,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cén ríomh a thiontaíonn Heics '1F' go Deachúil i gceart?"
             },
             options: [
-                "(1 × 16) + (15 × 1)",
                 "(1 × 10) + (5 × 1)",
+                "(1 × 16) + (15 × 1)", // Correct
                 "(1 × 16) + (16 × 1)",
                 "(1 × 1) + (15 × 16)"
             ],
-            correct: 0,
+            correct: 1,
             explanation: {
                 en: "Because Hex is Base 16: Column values are 16 and 1. '1' is in the 16s column, 'F' (15) is in the 1s column.",
                 ga: "Toisc gur Bonn 16 é Heics: Is iad luachanna na gcolún ná 16 agus 1. Tá '1' sa cholún 16, tá 'F' (15) sa cholún 1."
@@ -124,12 +124,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cad é luach Deachúil deiridh Heics '1F'?"
             },
             options: [
-                "31",
                 "32",
                 "16",
-                "255"
+                "255",
+                "31" // Correct
             ],
-            correct: 0,
+            correct: 3,
             explanation: {
                 en: "16 + 15 = 31.",
                 ga: "16 + 15 = 31."
@@ -144,12 +144,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "I Suimiú Dénártha, cad é 1 + 1?"
             },
             options: [
-                "0 carry 1 (10)",
-                "1 carry 0 (01)",
                 "2",
+                "0 carry 1 (10)", // Correct
+                "1 carry 0 (01)",
                 "11"
             ],
-            correct: 0,
+            correct: 1,
             explanation: {
                 en: "1 + 1 = 2 (Decimal), which is 10 in Binary (0 carry 1).",
                 ga: "1 + 1 = 2 (Deachúil), arb é 10 i nDénártha (0 iompar 1)."
@@ -164,12 +164,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "I Suimiú Dénártha, cad é 1 + 1 + 1?"
             },
             options: [
-                "1 carry 1 (11)",
                 "0 carry 1 (10)",
                 "1 carry 0 (01)",
+                "1 carry 1 (11)", // Correct
                 "3"
             ],
-            correct: 0,
+            correct: 2,
             explanation: {
                 en: "1 + 1 + 1 = 3 (Decimal), which is 11 in Binary (1 carry 1).",
                 ga: "1 + 1 + 1 = 3 (Deachúil), arb é 11 i nDénártha (1 iompar 1)."
@@ -184,7 +184,7 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cad is 'Tharshreabhadh' i gcomhthéacs suimiú dénártha?"
             },
             options: [
-                "When the result requires more bits than are available",
+                "When the result requires more bits than are available", // Correct
                 "When the number is negative",
                 "When you divide by zero",
                 "When the binary number has too many zeros"
@@ -204,12 +204,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cad é an luach deachúil uasta is féidir le huimhir dhénártha 8-giotán a shealbhú?"
             },
             options: [
-                "255",
-                "256",
+                "100",
                 "128",
-                "100"
+                "255", // Correct
+                "256"
             ],
-            correct: 0,
+            correct: 2,
             explanation: {
                 en: "11111111 = 128+64+32+16+8+4+2+1 = 255. (2^8 - 1).",
                 ga: "11111111 = 128+64+32+16+8+4+2+1 = 255. (2^8 - 1)."
@@ -224,12 +224,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Ríomh 0101 + 0011 i Dénártha:"
             },
             options: [
-                "1000",
                 "0111",
+                "1000", // Correct
                 "1001",
                 "1110"
             ],
-            correct: 0,
+            correct: 1,
             explanation: {
                 en: "  0101 (5)\n+ 0011 (3)\n= 1000 (8)",
                 ga: "  0101 (5)\n+ 0011 (3)\n= 1000 (8)"
@@ -244,12 +244,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Tiontaigh Heics '2C' go Dénártha:"
             },
             options: [
-                "0010 1100",
                 "0011 1100",
                 "0010 1010",
-                "1100 0010"
+                "1100 0010",
+                "0010 1100" // Correct
             ],
-            correct: 0,
+            correct: 3,
             explanation: {
                 en: "2 = 0010, C (12) = 1100. Combined: 0010 1100.",
                 ga: "2 = 0010, C (12) = 1100. Le chéile: 0010 1100."
@@ -264,12 +264,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Cad é an uimhir Dheachúil 10 i Heicsidheachúil?"
             },
             options: [
-                "A",
-                "B",
                 "C",
+                "A", // Correct
+                "B",
                 "10"
             ],
-            correct: 0,
+            correct: 1,
             explanation: {
                 en: "0-9 match decimal. 10=A, 11=B, etc.",
                 ga: "Meaitseálann 0-9 deachúil. 10=A, 11=B, etc."
@@ -284,7 +284,7 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Má shuimíonn tú 11110000 agus 00100000 i gcóras 8-giotán, cad a tharlaíonn?"
             },
             options: [
-                "Overflow occurs (Result > 255)",
+                "Overflow occurs (Result > 255)", // Correct
                 "Result is 1111xxxx",
                 "Result is 0",
                 "Nothing precise"
@@ -304,12 +304,12 @@ const Unit4NumberSystemsQuiz = () => {
                 ga: "Tiontaigh Dénártha 1100 go Heicsidheachúil:"
             },
             options: [
-                "C",
-                "D",
                 "E",
+                "D",
+                "C", // Correct
                 "B"
             ],
-            correct: 0,
+            correct: 2,
             explanation: {
                 en: "8 + 4 = 12. In Hex, 12 is 'C'.",
                 ga: "8 + 4 = 12. I Heics, is é 12 'C'."
@@ -464,10 +464,10 @@ const Unit4NumberSystemsQuiz = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 animate-fadeIn">
                                             {q.options.map((option, optionIndex) => (
                                                 <label key={optionIndex} className={`flex items-center gap-3 p-4 rounded-lg border-2 transition-all ${!submitted
-                                                        ? 'bg-white hover:border-indigo-300 cursor-pointer'
-                                                        : (answers[q.id] === optionIndex
-                                                            ? (optionIndex === q.correct ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500')
-                                                            : (optionIndex === q.correct ? 'bg-green-50 border-green-300' : 'bg-gray-100 border-gray-200 opacity-60'))
+                                                    ? 'bg-white hover:border-indigo-300 cursor-pointer'
+                                                    : (answers[q.id] === optionIndex
+                                                        ? (optionIndex === q.correct ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500')
+                                                        : (optionIndex === q.correct ? 'bg-green-50 border-green-300' : 'bg-gray-100 border-gray-200 opacity-60'))
                                                     }`}>
                                                     <input
                                                         type="radio"
