@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare, Table, Terminal, Calculator } from 'lucide-react';
+import { BookOpen, Network, Shield, Layout, Cpu, Database, Code, AlertTriangle, CheckSquare, Table, Terminal, Calculator, FileCode } from 'lucide-react';
 import DataValidationQuiz from '../data_validation_quiz.tsx';
 import NetworkTechnologiesQuiz from '../network_technologies_quiz.tsx';
 import CybersecurityQuiz from '../cybersecurity_quiz.tsx';
@@ -12,8 +12,9 @@ import Unit4TestingQuiz from './unit4_testing_quiz.tsx';
 import Unit4TruthTablesQuiz from './unit4_truth_tables_quiz.tsx';
 import Unit4AlgorithmTraceQuiz from './unit4_algorithm_trace_quiz.tsx';
 import Unit4NumberSystemsQuiz from './unit4_number_systems_quiz.tsx';
+import Unit4ClozeQuiz from './unit4_cloze_quiz.tsx';
 
-type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing' | 'unit4-truthtables' | 'unit4-algorithm' | 'unit4-numbers';
+type QuizType = 'data-validation' | 'network-technologies' | 'cybersecurity' | 'unit4-development' | 'unit4-computational' | 'unit4-data' | 'unit4-constructs' | 'unit4-errors' | 'unit4-testing' | 'unit4-truthtables' | 'unit4-algorithm' | 'unit4-numbers' | 'unit4-cloze';
 
 interface QuizOption {
   id: QuizType;
@@ -137,6 +138,15 @@ const App = () => {
       descriptionGa: 'Tiontaithe Heics, Dénártha, Deachúlacha agus Tharshreabhadh',
       icon: <Calculator className="w-12 h-12" />,
       component: Unit4NumberSystemsQuiz
+    },
+    {
+      id: 'unit4-cloze',
+      title: 'Unit 4: Algorithm Correction',
+      titleGa: 'Aonad 4: Ceartú Algartam',
+      description: 'Fill in the blanks to complete algorithms (e.g. RentTents, Tickets)',
+      descriptionGa: 'Líon na bearnaí chun algartaim a chomhlánú (m.sh. RentTents, Ticéid)',
+      icon: <FileCode className="w-12 h-12" />,
+      component: Unit4ClozeQuiz
     }
   ];
 
